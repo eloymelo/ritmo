@@ -1,0 +1,6 @@
+.DS_Store
+# Xcode (native app)
+macos/build/
+*.xcuserstate
+xcuserdata/
+DerivedData/
