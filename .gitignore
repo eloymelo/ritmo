@@ -4,3 +4,4 @@ macos/build/
 *.xcuserstate
 xcuserdata/
 DerivedData/
+macos/Ritmo.xcodeproj/

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- macOS app, milestone 1: menu bar timer with seconds and a working menu, notifications, and the Today window, sharing the web version's data folder.
+
 ## 0.1.0 — 2026-12-17
 
 First version, the web pilot (`web/index.html`).

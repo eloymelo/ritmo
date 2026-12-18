@@ -1,0 +1,93 @@
+import AppKit
+import SwiftUI
+
+enum Paths {
+    static let config = "~/Library/Application Support/Ritmo/config.json"
+    static let defaultData = "~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo"
+
+    static func expand(_ path: String) -> URL {
+        if path.hasPrefix("~/") {
+            return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(String(path.dropFirst(2)))
+        }
+        return URL(fileURLWithPath: path)
+    }
+}
+
+enum Day {
+    /// Local calendar day as YYYY-MM-DD.
+    static func key(_ date: Date = Date()) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+}
+
+enum Fmt {
+    /// 59 min, 1h, 1h 20m.
+    static func hm(_ minutes: Int) -> String {
+        if minutes < 60 { return "\(minutes) min" }
+        let h = minutes / 60, r = minutes % 60
+        return r == 0 ? "\(h)h" : "\(h)h \(r)m"
+    }
+
+    /// 39:53, rounding up so the clock never shows 00:00 while time is left.
+    static func mmss(_ ms: Double) -> String {
+        let s = max(0, Int((ms / 1000).rounded(.up)))
+        return String(format: "%02d:%02d", s / 60, s % 60)
+    }
+
+    static let iso: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+}
+
+enum Ids {
+    static func make() -> String {
+        let chars = Array("abcdefghijklmnopqrstuvwxyz0123456789")
+        return String((0..<12).map { _ in chars.randomElement()! })
+    }
+}
+
+enum Norm {
+    static let small: Set<String> = ["e", "de", "do", "da", "dos", "das", "a", "o", "em", "para"]
+
+    /// Same rule as the web version: no accents, lower case, only a-z and 0-9, the word "bb" dropped.
+    static func norm(_ s: String) -> String {
+        let folded = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased()
+        var out = ""
+        for ch in folded.unicodeScalars {
+            if ch.isASCII && CharacterSet.alphanumerics.contains(ch) { out.unicodeScalars.append(ch) } else { out.append(" ") }
+        }
+        return out.split(separator: " ").map(String.init).filter { $0 != "bb" }.joined(separator: " ")
+    }
+
+    static func words(_ s: String) -> [String] {
+        norm(s).split(separator: " ").map(String.init).filter { !small.contains($0) }
+    }
+}
+
+extension NSColor {
+    convenience init(hex: UInt32) {
+        self.init(srgbRed: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255, blue: CGFloat(hex & 0xff) / 255, alpha: 1)
+    }
+}
+
+/// The web version's paper palette, light and dark.
+enum Theme {
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> NSColor {
+        NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(hex: dark) : NSColor(hex: light)
+        }
+    }
+
+    static let accentNS = dynamic(0xa2432b, 0xe48d6f)
+    static let runningNS = NSColor(hex: 0xe0704c)
+
+    static let bg = Color(nsColor: dynamic(0xfaf7f2, 0x191714))
+    static let panel = Color(nsColor: dynamic(0xf1ebe1, 0x24211c))
+    static let ink = Color(nsColor: dynamic(0x2a2420, 0xeee7dc))
+    static let mute = Color(nsColor: dynamic(0x786b60, 0xa89e91))
+    static let line = Color(nsColor: dynamic(0xe0d6c7, 0x3a342c))
+    static let accent = Color(nsColor: accentNS)
+}
