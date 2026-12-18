@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v0.2.0 to build the DMG and publish it as a GitHub release.
+# Run it by hand (Actions › Release › Run workflow) to get a test DMG without a release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build the DMG
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then VERSION="${GITHUB_REF_NAME#v}"; else VERSION="0.0.0-dev"; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ./macos/make-dmg.sh "$VERSION"
+
+      - name: Keep the DMG with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ritmo-${{ env.VERSION }}
+          path: macos/dist/*.dmg
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Release notes: this version's section of CHANGELOG.md.
+          awk -v v="$VERSION" '/^## /{p=($2==v); next} p' CHANGELOG.md > notes.md
+          [[ -s notes.md ]] || echo "Ritmo $VERSION" > notes.md
+          gh release create "$GITHUB_REF_NAME" macos/dist/*.dmg --title "Ritmo $VERSION" --notes-file notes.md

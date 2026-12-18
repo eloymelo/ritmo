@@ -6,3 +6,4 @@ xcuserdata/
 DerivedData/
 macos/Ritmo.xcodeproj/
 macos/Ritmo/Info.plist
+macos/dist/

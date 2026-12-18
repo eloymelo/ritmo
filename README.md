@@ -18,7 +18,7 @@ All data stays on your computer as plain JSON files in a folder you choose (iClo
 | Folder | What | Status |
 |---|---|---|
 | `web/` | Single-file web app, installed as a desktop app from the Claude desktop app | v0.1.0, in use |
-| `macos/` | Native macOS app (SwiftUI) reading the same data folder | In progress: timer, Today, Edital, History and Settings; see [macos/README.md](macos/README.md) |
+| `macos/` | Native macOS app (SwiftUI) reading the same data folder | v0.2.0: timer, Today, Edital, History and Settings; DMG in Releases; see [macos/README.md](macos/README.md) |
 
 ## Running the web version
 

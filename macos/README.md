@@ -24,6 +24,21 @@ cd macos
 
 The script makes the Xcode project from `project.yml`, builds a release copy, quits Ritmo if it's running, puts the new copy in `/Applications`, removes the build folder and opens Ritmo again. It signs to run locally, so no Apple developer account is needed.
 
+## Releases (DMG)
+
+`./make-dmg.sh` builds a universal copy (Apple silicon and Intel) and packs it into `dist/Ritmo-<version>.dmg`, with an Applications shortcut to drag it into.
+
+On GitHub, the **Release** workflow does the same on a Mac runner whenever a version tag is pushed, and publishes the DMG as a GitHub release:
+
+```bash
+git tag -a v0.2.0 -m "Ritmo 0.2.0"
+git push origin main --tags
+```
+
+Bump `MARKETING_VERSION` in `project.yml` and add a section to `CHANGELOG.md` first; the release notes come from that section. Codeberg gets the tag but no DMG, because Codeberg has no Mac runners.
+
+The app is signed to run locally, not notarized by Apple (that needs a paid Apple Developer account). macOS therefore blocks it the first time after a download: open it once, then System Settings › Privacy & Security › **Open Anyway**.
+
 To work on the code in Xcode instead: `xcodegen && open Ritmo.xcodeproj`, then Product › Run (Cmd+R). `Ritmo.xcodeproj` and `Ritmo/Info.plist` are generated: change `project.yml` and run `xcodegen` again rather than editing them in Xcode.
 
 ## Using it next to the web version

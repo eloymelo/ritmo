@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-17
 
-- macOS app, milestone 1: menu bar timer with seconds and a working menu, notifications, and the Today window, sharing the web version's data folder.
-- macOS app, milestone 2: Edital, History and Settings tabs, topics read with PDFKit, PDFs attached by their real location (no copies), app icon.
-- macOS app: lessons can be renamed, numbers in Settings can be typed, and the app icon now matches the web version's (rust tile, progress ring, italic R) and is declared in Info.plist.
+First native macOS version (`macos/`), sharing the web version's data folder.
+
+- Menu bar timer with seconds and a working menu, and notifications with the system sound.
+- Today: the timer ring, subject and lesson pickers, today's goal, edital progress, total time and the study cycle.
+- Edital: lesson states, three-state topics read with PDFKit or typed in, PDFs attached where they are (no copies), adding, renaming and removing subjects and lessons.
+- History: filters, a daily chart against the goal, time per subject, sessions with time added by hand.
+- Settings: goal and timer (typed or stepped), cycle, concursos, folder import, data folder, and deleting subjects no concurso uses.
+- App icon matching the web version's.
+- `install.sh` builds and installs the app; `make-dmg.sh` and the Release workflow build a DMG.
 
 ## 0.1.0 — 2026-12-17
 
