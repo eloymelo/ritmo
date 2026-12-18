@@ -5,3 +5,4 @@ macos/build/
 xcuserdata/
 DerivedData/
 macos/Ritmo.xcodeproj/
+macos/Ritmo/Info.plist

@@ -18,15 +18,25 @@ targets:
     type: application
     platform: macOS
     sources:
-      - Ritmo
+      - path: Ritmo
+        excludes:
+          - Info.plist
+    info:
+      path: Ritmo/Info.plist
+      properties:
+        CFBundleDisplayName: Ritmo
+        CFBundleIconName: AppIcon
+        CFBundleIconFile: AppIcon
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.education
+        NSHumanReadableCopyright: MIT License
+        NSPrincipalClass: NSApplication
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.eloymelo.ritmo
         PRODUCT_NAME: Ritmo
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Ritmo
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
-        INFOPLIST_KEY_NSHumanReadableCopyright: "MIT License"
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""

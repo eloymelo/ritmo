@@ -4,6 +4,7 @@
 
 - macOS app, milestone 1: menu bar timer with seconds and a working menu, notifications, and the Today window, sharing the web version's data folder.
 - macOS app, milestone 2: Edital, History and Settings tabs, topics read with PDFKit, PDFs attached by their real location (no copies), app icon.
+- macOS app: lessons can be renamed, numbers in Settings can be typed, and the app icon now matches the web version's (rust tile, progress ring, italic R) and is declared in Info.plist.
 
 ## 0.1.0 — 2026-12-17
 
