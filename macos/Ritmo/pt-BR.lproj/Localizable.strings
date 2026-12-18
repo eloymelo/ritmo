@@ -146,6 +146,12 @@
 "Ritmo couldn't read its data in %@: %@" = "O Ritmo não conseguiu ler os dados em %@: %@";
 "Focus done. Take a %ld min break. Today: %@ of %@." = "Foco concluído. Descanse %ld min. Hoje: %@ de %@.";
 "Break over. Time for the next focus." = "Fim do descanso. Hora do próximo foco.";
+"Study days" = "Dias de estudo";
+"Less" = "Menos";
+"More" = "Mais";
+"%@: nothing logged" = "%@: nada registrado";
+"%@: %@ of %@" = "%@: %@ de %@";
+"%@: %@" = "%@: %@";
 "Click to start or pause · right-click for more · Space" = "Clique para iniciar ou pausar · clique direito para mais · Espaço";
 "Lesson" = "Aula";
 "No specific lesson" = "Nenhuma aula específica";

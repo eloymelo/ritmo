@@ -6,7 +6,7 @@ Native version of Ritmo (SwiftUI and AppKit). It reads and writes the same data 
 
 - **Menu bar timer** with seconds and a working menu (Start focus, Pause, Resume, Stop and log, Skip break, Show Ritmo).
 - **Notifications** with the system sound at the end of each focus and break.
-- **Today:** the timer ring (click to start or pause, right-click for more, Space), subject and lesson pickers, today's goal, edital progress, total time and today's study cycle.
+- **Today:** the timer ring (click to start or pause, right-click for more, Space), subject and lesson pickers, today's goal, edital progress, total time, today's study cycle, and a GitHub-style grid of study days coloured by how much of each day's goal was met.
 - **Edital:** lesson states, topics (not started, in progress, done) read from each PDF's bookmarks or contents page or typed in, attaching PDFs, adding PDFs as lessons, adding, renaming and removing subjects and lessons.
 - **History:** period, subject and unit filters, a daily chart against the goal, time per subject, all-time total, streak, and sessions with time added by hand.
 - **Settings:** daily goal, timer lengths, study cycle, switching concurso, importing a course folder, test notification, language, data folder.

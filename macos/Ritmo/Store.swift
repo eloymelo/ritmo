@@ -92,6 +92,11 @@ final class Store: ObservableObject {
         return g
     }
 
+    /// Logged minutes per day (YYYY-MM-DD).
+    var minutesByDay: [String: Int] {
+        sessions.reduce(into: [:]) { $0[$1.date, default: 0] += $1.minutes }
+    }
+
     func minutesOn(_ day: String) -> Int {
         sessions.reduce(0) { $0 + ($1.date == day ? $1.minutes : 0) }
     }

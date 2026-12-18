@@ -149,6 +149,7 @@ private struct SidePanel: View {
             }
             let e = store.editalProgress
             Text(L("%ld of %ld lessons studied", e.done, e.total)).font(.callout).foregroundStyle(Theme.mute)
+            StudyHeatmap().padding(.top, 6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

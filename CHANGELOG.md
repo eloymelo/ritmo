@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Today: a GitHub-style grid of study days under the edital progress, one column per week, as many weeks as fit. The colour shows how much of that day's goal was met; hover a day for its time.
+
 ## 0.3.0 — 2026-12-18
 
 - Brazilian Portuguese translation of the macOS app: tabs, buttons, Settings, the menu bar menu and tooltip, notifications, times (1h 20min) and dates.
