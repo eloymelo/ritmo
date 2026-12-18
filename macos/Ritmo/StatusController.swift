@@ -1,7 +1,7 @@
 import AppKit
 
 /// The menu bar item. Its text is updated on its own every second, separately from the menu,
-/// so the menu keeps working while the seconds run (the limit the web version had).
+/// so the menu keeps working while the seconds run (the limit the old web pilot had).
 @MainActor
 final class StatusController: NSObject, NSMenuDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

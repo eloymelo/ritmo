@@ -68,16 +68,11 @@ cd ritmo/macos
 
 The script builds a release copy and installs it in `/Applications`. Details on building, releases and translations are in [macos/README.md](macos/README.md).
 
-## Web version
-
-`web/` holds the first version, a single-page pilot that runs as an app installed from the Claude desktop app. It reads and writes the same data folder. It's kept for reference and is no longer developed.
-
 ## Repository
 
 | Path | What it is |
 |---|---|
 | `macos/` | The Mac app (SwiftUI and AppKit) |
-| `web/` | The web pilot |
 | `docs/data-format.md` | The data folder's files |
 | `CHANGELOG.md` | Changes per version |
 

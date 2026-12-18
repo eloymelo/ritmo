@@ -1,6 +1,6 @@
 # Data format
 
-Ritmo keeps all its data as plain JSON files in one folder, the **data folder**. Both versions of Ritmo (the Mac app and the earlier web pilot) read and write the same files, so switching versions loses nothing.
+Ritmo keeps all its data as plain JSON files in one folder, the **data folder**. Data folders made by the earlier web pilot (v0.1.0) use the same files, so the Mac app opens them as they are.
 
 Every file is written whole: first to `<name>.tmp`, then renamed over the old file, so a crash never leaves half a file behind. All files are UTF-8, indented with two spaces.
 
@@ -14,7 +14,7 @@ Every file is written whole: first to `<name>.tmp`, then renamed over the old fi
 | `<data folder>/sessions.json` | Every block of study time ever logged |
 | `<data folder>/concursos/<id>.json` | One file per concurso: which subjects and lessons it uses, and its study cycle |
 | `<data folder>/timer.json` | The running timer, so it survives a restart |
-| `<data folder>/PDFs/<subject>/` | Copies of PDFs attached by hand inside the app |
+| `<data folder>/PDFs/<subject>/` | Copies of PDFs attached in the web pilot. The Mac app links PDFs where they are and doesn't copy them |
 
 The default data folder is `~/Library/Application Support/Ritmo`, the same folder as `config.json`. Before 0.4.0 the default was `~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo` (iCloud Drive › Ritmo); with no `config.json`, Ritmo still opens data found there. Any folder works, including one in iCloud Drive to share the data between Macs. Paths may start with `~/`.
 

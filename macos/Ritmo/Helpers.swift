@@ -114,7 +114,7 @@ enum Ids {
 enum Norm {
     static let small: Set<String> = ["e", "de", "do", "da", "dos", "das", "a", "o", "em", "para"]
 
-    /// Same rule as the web version: no accents, lower case, only a-z and 0-9, the word "bb" dropped.
+    /// Same rule as the web pilot used, so old data matches: no accents, lower case, only a-z and 0-9, the word "bb" dropped.
     static func norm(_ s: String) -> String {
         let folded = s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased()
         var out = ""
@@ -154,7 +154,7 @@ extension NSColor {
     }
 }
 
-/// The web version's paper palette, light and dark.
+/// The paper palette of eloymelo.com, light and dark.
 enum Theme {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> NSColor {
         NSColor(name: nil) { appearance in

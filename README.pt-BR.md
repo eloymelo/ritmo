@@ -68,16 +68,11 @@ cd ritmo/macos
 
 O script compila uma versão release e a instala em `/Applications`. Detalhes sobre compilação, releases e traduções estão em [macos/README.md](macos/README.md) (em inglês).
 
-## Versão web
-
-A pasta `web/` guarda a primeira versão, um piloto de página única que roda como app instalado pelo app Claude para desktop. Ela lê e grava a mesma pasta de dados. Fica no repositório como referência e não é mais desenvolvida.
-
 ## Repositório
 
 | Caminho | O que é |
 |---|---|
 | `macos/` | O app de Mac (SwiftUI e AppKit) |
-| `web/` | O piloto web |
 | `docs/data-format.md` | Os arquivos da pasta de dados |
 | `CHANGELOG.md` | Mudanças por versão |
 

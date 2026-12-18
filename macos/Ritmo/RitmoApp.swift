@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.status = status
         store.onTick = { [weak self] in self?.status?.update() }
 
-        // Pick up changes made elsewhere (the web version, another Mac) when Ritmo comes to the front.
+        // Pick up changes made elsewhere (another Mac sharing the folder) when Ritmo comes to the front.
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.store.reload() }
         }

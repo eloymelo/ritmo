@@ -1,6 +1,6 @@
 # Ritmo for macOS
 
-Native version of Ritmo (SwiftUI and AppKit). It reads and writes the same data folder as the web version, described in [../docs/data-format.md](../docs/data-format.md), so both versions share your subjects, progress and hours.
+The Ritmo app for macOS (SwiftUI and AppKit). Its data folder is described in [../docs/data-format.md](../docs/data-format.md).
 
 ## What it does
 
@@ -44,7 +44,3 @@ The app is signed to run locally, not notarized by Apple (that needs a paid Appl
 Interface text goes through `L("English text")` (in `Helpers.swift`); the English text is the key. The Portuguese is in `Ritmo/pt-BR.lproj/Localizable.strings`, one `"English" = "Português";` line per key, with the same placeholders (`%@` for text, `%ld` for numbers). A new string in the code needs a line there, or it shows in English.
 
 To work on the code in Xcode instead: `xcodegen && open Ritmo.xcodeproj`, then Product › Run (Cmd+R). `Ritmo.xcodeproj` and `Ritmo/Info.plist` are generated: change `project.yml` and run `xcodegen` again rather than editing them in Xcode.
-
-## Using it next to the web version
-
-Run one version at a time. Both write `timer.json` and `sessions.json`, and the web version keeps its own copy of your sessions in memory, so time logged by one can be overwritten by the other while both are open.

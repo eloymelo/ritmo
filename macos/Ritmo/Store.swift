@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-/// Reads and writes the data folder and runs the timer. Same rules as the web version (docs/data-format.md).
+/// Reads and writes the data folder and runs the timer. The files are described in docs/data-format.md.
 @MainActor
 final class Store: ObservableObject {
     @Published var settings: AppSettings?

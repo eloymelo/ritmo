@@ -1,7 +1,7 @@
 import Foundation
 
 // The data files, as documented in docs/data-format.md.
-// Optional fields are the ones the web version may leave out or set to null.
+// Optional fields are the ones older files (from the web pilot) may leave out or set to null.
 
 struct Config: Codable {
     var dataDir: String
