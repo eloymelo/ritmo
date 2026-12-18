@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- App icon: back to the dark tile of the web version, with the same ring and R.
 - Today: a GitHub-style grid of study days under the edital progress, one column per week, as many weeks as fit. The colour shows how much of that day's goal was met; hover a day for its time.
 
 ## 0.3.0 — 2026-12-18
