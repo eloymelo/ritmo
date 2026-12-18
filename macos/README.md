@@ -31,7 +31,7 @@ The script makes the Xcode project from `project.yml`, builds a release copy, qu
 On GitHub, the **Release** workflow does the same on a Mac runner whenever a version tag is pushed, and publishes the DMG as a GitHub release:
 
 ```bash
-git tag -a v0.3.0 -m "Ritmo 0.3.0"
+git tag -a v0.4.0 -m "Ritmo 0.4.0"
 git push origin main --tags
 ```
 
