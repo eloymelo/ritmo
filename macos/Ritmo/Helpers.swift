@@ -21,12 +21,63 @@ enum Day {
     }
 }
 
+/// Interface text. The English text is the key; the translations live in
+/// <language>.lproj/Localizable.strings. Placeholders are printf style: %@ for text, %ld for whole numbers.
+func L(_ key: String, _ args: CVarArg...) -> String {
+    let text = Bundle.main.localizedString(forKey: key, value: key, table: nil)
+    return args.isEmpty ? text : String(format: text, locale: Lang.locale, arguments: args)
+}
+
+/// The interface language. "System" follows macOS; English or Português overrides it for Ritmo only,
+/// the same setting as System Settings → General → Language & Region → Applications.
+enum Lang {
+    static let choices: [(code: String, name: String)] = [("", "System"), ("en", "English"), ("pt-BR", "Português")]
+
+    /// The language Ritmo is showing now.
+    static var isPT: Bool { (Bundle.main.preferredLocalizations.first ?? "en").hasPrefix("pt") }
+    /// Dates and numbers in the interface language, keeping the Mac's region (date order) for English.
+    static var locale: Locale {
+        isPT ? Locale(identifier: "pt_BR") : Locale(languageCode: .english, languageRegion: Locale.current.region)
+    }
+
+    /// "" when following the system, otherwise the chosen language code.
+    static var chosen: String {
+        let domain = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")
+        return (domain?["AppleLanguages"] as? [String])?.first ?? ""
+    }
+
+    /// What was chosen when Ritmo started, to know whether a restart is needed.
+    static let atLaunch = chosen
+
+    static func choose(_ code: String) {
+        if code.isEmpty {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+        } else {
+            UserDefaults.standard.set([code], forKey: "AppleLanguages")
+        }
+    }
+
+    /// Quits and opens Ritmo again a second later. The timer keeps running, since its state is saved.
+    @MainActor static func relaunch() {
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", Bundle.main.bundlePath]
+        try? task.run()
+        NSApp.terminate(nil)
+    }
+}
+
 enum Fmt {
-    /// 59 min, 1h, 1h 20m.
+    /// 59 min, 1h, 1h 20m (1h 20min in Portuguese).
     static func hm(_ minutes: Int) -> String {
         if minutes < 60 { return "\(minutes) min" }
         let h = minutes / 60, r = minutes % 60
-        return r == 0 ? "\(h)h" : "\(h)h \(r)m"
+        return r == 0 ? "\(h)h" : "\(h)h \(r)" + (Lang.isPT ? "min" : "m")
+    }
+
+    /// 18 Dec, or 18 de dez. in Portuguese.
+    static func dayMonth(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated).locale(Lang.locale))
     }
 
     /// 39:53, rounding up so the clock never shows 00:00 while time is left.

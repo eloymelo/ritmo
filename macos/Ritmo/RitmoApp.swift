@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var keyMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = Lang.atLaunch
         Notifier.shared.setup()
         let status = StatusController(store: store)
         status.showWindow = { [weak self] in self?.showWindow() }
@@ -58,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.title = "Ritmo"
             w.isReleasedWhenClosed = false
             w.minSize = NSSize(width: 560, height: 600)
-            w.contentView = NSHostingView(rootView: ContentView().environmentObject(store))
+            w.contentView = NSHostingView(rootView: ContentView().environmentObject(store).environment(\.locale, Lang.locale))
             w.center()
             w.setFrameAutosaveName("RitmoMain")
             window = w

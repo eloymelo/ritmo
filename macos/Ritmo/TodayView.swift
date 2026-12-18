@@ -31,19 +31,19 @@ private struct ClockPanel: View {
                 .contentShape(Circle())
                 .onTapGesture { store.toggle() }
                 .contextMenu { timerButtons(menu: true) }
-                .help("Click to start or pause · right-click for more · Space")
+                .help(L("Click to start or pause · right-click for more · Space"))
 
             if !t.label.isEmpty && Norm.norm(t.label) != Norm.norm(selectedRow?.subject.name ?? "") {
                 Text(t.label).font(.callout).foregroundStyle(Theme.mute)
             }
 
             HStack(spacing: 12) {
-                Picker("Subject", selection: Binding(get: { store.timer.subjectId }, set: { store.selectSubject($0) })) {
-                    Text("No subject").tag("")
+                Picker(L("Subject"), selection: Binding(get: { store.timer.subjectId }, set: { store.selectSubject($0) })) {
+                    Text(L("No subject")).tag("")
                     ForEach(store.concSubjects) { row in Text(row.subject.name).tag(row.subject.id) }
                 }
-                Picker("Lesson", selection: Binding(get: { store.timer.lessonId }, set: { store.selectLesson($0) })) {
-                    Text("No specific lesson").tag("")
+                Picker(L("Lesson"), selection: Binding(get: { store.timer.lessonId }, set: { store.selectLesson($0) })) {
+                    Text(L("No specific lesson")).tag("")
                     if let row = selectedRow {
                         ForEach(store.lessons(of: row)) { l in
                             Text("\(l.state > 0 ? "✓ " : "")\(l.order). \(l.title)").tag(l.id)
@@ -83,7 +83,7 @@ private struct ClockPanel: View {
                 Text(Fmt.mmss(store.remainingMs))
                     .font(.system(size: 66, weight: .semibold, design: .serif))
                     .monospacedDigit()
-                Text("\(Fmt.hm(today)) of \(Fmt.hm(goal)) today").font(.system(size: 17, design: .serif))
+                Text(L("%@ of %@ today", Fmt.hm(today), Fmt.hm(goal))).font(.system(size: 17, design: .serif))
             }
         }
     }
@@ -91,12 +91,12 @@ private struct ClockPanel: View {
     private var phaseLabel: String {
         let t = store.timer
         switch t.phase {
-        case "focus": return t.paused ? "Focus paused" : "Focus"
-        case "short": return t.paused ? "Break paused" : "Short break"
-        case "long": return t.paused ? "Break paused" : "Long break"
+        case "focus": return t.paused ? L("Focus paused") : L("Focus")
+        case "short": return t.paused ? L("Break paused") : L("Short break")
+        case "long": return t.paused ? L("Break paused") : L("Long break")
         default:
             let done = store.intervalsToday, target = store.targetIntervals
-            return done >= target ? "Ready · \(done) intervals today, goal met" : "Ready · interval \(done + 1) of \(target) today"
+            return done >= target ? L("Ready · %ld intervals today, goal met", done) : L("Ready · interval %ld of %ld today", done + 1, target)
         }
     }
 
@@ -104,17 +104,17 @@ private struct ClockPanel: View {
     private func timerButtons(menu: Bool) -> some View {
         let t = store.timer
         if t.phase == "idle" {
-            Button("Start focus") { store.start() }.buttonStyle(.borderedProminent).tint(Theme.accent)
+            Button(L("Start focus")) { store.start() }.buttonStyle(.borderedProminent).tint(Theme.accent)
         } else {
             if t.paused {
-                Button("Resume") { store.resume() }.buttonStyle(.borderedProminent).tint(Theme.accent)
+                Button(L("Resume")) { store.resume() }.buttonStyle(.borderedProminent).tint(Theme.accent)
             } else {
-                Button("Pause") { store.pause() }
+                Button(L("Pause")) { store.pause() }
             }
             if t.phase == "focus" {
-                Button("Stop and log") { store.stop() }
+                Button(L("Stop and log")) { store.stop() }
             } else {
-                Button("Skip break") { store.skipBreak() }
+                Button(L("Skip break")) { store.skipBreak() }
             }
         }
     }
@@ -126,21 +126,21 @@ private struct SidePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(alignment: .top, spacing: 16) {
-                stat(store.goalToday > 0 ? "\(Int(Double(store.todayMinutes) / Double(store.goalToday) * 100))%" : "–", "of today's goal")
+                stat(store.goalToday > 0 ? "\(Int(Double(store.todayMinutes) / Double(store.goalToday) * 100))%" : "–", L("of today's goal"))
                 let e = store.editalProgress
-                stat(e.total > 0 ? "\(Int((Double(e.done) / Double(e.total) * 100).rounded()))%" : "–", "edital, first pass")
-                stat(Fmt.hm(store.allTimeMinutes), "studied in total")
+                stat(e.total > 0 ? "\(Int((Double(e.done) / Double(e.total) * 100).rounded()))%" : "–", L("edital, first pass"))
+                stat(Fmt.hm(store.allTimeMinutes), L("studied in total"))
             }
             if let cycle = store.cycleToday {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
-                        Text("D\(cycle.day + 1) today").font(.system(size: 22, weight: .semibold, design: .serif))
-                        Button { store.shiftCycle(-1) } label: { Image(systemName: "chevron.left") }.help("Previous cycle day")
-                        Button { store.shiftCycle(1) } label: { Image(systemName: "chevron.right") }.help("Next cycle day")
+                        Text(L("D%ld today", cycle.day + 1)).font(.system(size: 22, weight: .semibold, design: .serif))
+                        Button { store.shiftCycle(-1) } label: { Image(systemName: "chevron.left") }.help(L("Previous cycle day"))
+                        Button { store.shiftCycle(1) } label: { Image(systemName: "chevron.right") }.help(L("Next cycle day"))
                     }
                     .padding(.bottom, 6)
                     if cycle.items.isEmpty {
-                        Text("Nothing set for this day.").foregroundStyle(Theme.mute).padding(.top, 8)
+                        Text(L("Nothing set for this day.")).foregroundStyle(Theme.mute).padding(.top, 8)
                     }
                     ForEach(Array(cycle.items.enumerated()), id: \.offset) { _, label in
                         cycleItem(label)
@@ -148,7 +148,7 @@ private struct SidePanel: View {
                 }
             }
             let e = store.editalProgress
-            Text("\(e.done) of \(e.total) lessons studied").font(.callout).foregroundStyle(Theme.mute)
+            Text(L("%ld of %ld lessons studied", e.done, e.total)).font(.callout).foregroundStyle(Theme.mute)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -170,15 +170,15 @@ private struct SidePanel: View {
                     if let row {
                         let p = store.progress(row)
                         let next = store.nextLesson(row)
-                        Text("\(p.done)/\(p.total) lessons" + (next.map { " · next: \($0.order). \($0.title)" } ?? " · first pass done"))
+                        Text(L("%ld/%ld lessons", p.done, p.total) + (next.map { L(" · next: %ld. %@", $0.order, $0.title) } ?? L(" · first pass done")))
                             .font(.caption).foregroundStyle(Theme.mute).lineLimit(1)
                         Bar(fraction: p.total > 0 ? Double(p.done) / Double(p.total) : 0)
                     } else {
-                        Text("Not linked to a subject").font(.caption).foregroundStyle(Theme.mute)
+                        Text(L("Not linked to a subject")).font(.caption).foregroundStyle(Theme.mute)
                     }
                 }
                 Spacer(minLength: 8)
-                Button("Study this") { store.study(label: label) }.disabled(store.timer.phase == "focus")
+                Button(L("Study this")) { store.study(label: label) }.disabled(store.timer.phase == "focus")
             }
             .padding(.vertical, 10)
             Divider().overlay(Theme.line)

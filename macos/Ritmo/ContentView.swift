@@ -3,6 +3,7 @@ import SwiftUI
 enum Tab: String, CaseIterable, Identifiable {
     case today = "Today", edital = "Edital", history = "History", settings = "Settings"
     var id: String { rawValue }
+    var title: String { L(rawValue) }
 }
 
 struct ContentView: View {
@@ -15,7 +16,7 @@ struct ContentView: View {
                 Text("Ritmo").font(.system(size: 24, weight: .semibold, design: .serif)).italic().foregroundStyle(Theme.accent)
                 ForEach(Array(Tab.allCases.enumerated()), id: \.element) { i, t in
                     Button { tab = t } label: {
-                        Text(t.rawValue)
+                        Text(t.title)
                             .font(.system(size: 16, design: .serif))
                             .italic(tab == t)
                             .foregroundStyle(tab == t ? Theme.accent : Theme.ink)
@@ -33,11 +34,11 @@ struct ContentView: View {
 
             if let error = store.loadError {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Ritmo can't load your data").font(.system(size: 28, weight: .semibold, design: .serif))
+                    Text(L("Ritmo can't load your data")).font(.system(size: 28, weight: .semibold, design: .serif))
                     Text(error).foregroundStyle(Theme.mute).textSelection(.enabled)
                     HStack {
-                        Button("Try again") { store.reload() }
-                        Button("Choose data folder…") { if let url = Picker2.folder(prompt: "Use this folder") { store.setDataDir(url) } }
+                        Button(L("Try again")) { store.reload() }
+                        Button(L("Choose data folder…")) { if let url = Picker2.folder(prompt: L("Use this folder")) { store.setDataDir(url) } }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-private let stateNames = ["Not started", "Studied", "Reviewed"]
+private var stateNames: [String] { [L("Not started"), L("Studied"), L("Reviewed")] }
 
 struct EditalView: View {
     @EnvironmentObject var store: Store
@@ -28,16 +28,16 @@ struct EditalView: View {
                 HStack(alignment: .center, spacing: 18) {
                     Text("\(pct)%").font(.system(size: 56, weight: .semibold, design: .serif)).foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("First pass of the edital").font(.system(size: 26, weight: .semibold, design: .serif))
-                        Text("\(e.done) of \(e.total) lessons studied").foregroundStyle(Theme.mute)
+                        Text(L("First pass of the edital")).font(.system(size: 26, weight: .semibold, design: .serif))
+                        Text(L("%ld of %ld lessons studied", e.done, e.total)).foregroundStyle(Theme.mute)
                     }
                     Bar(fraction: e.total > 0 ? Double(e.done) / Double(e.total) : 0, height: 10)
                 }
                 HStack(spacing: 12) {
-                    Button("Find topics in the PDFs") { scan() }.disabled(scanning)
+                    Button(L("Find topics in the PDFs")) { scan() }.disabled(scanning)
                     Text(scanMessage).font(.caption).foregroundStyle(Theme.mute)
                 }
-                Text("Click a lesson's state to change it, or its name to open the PDF. Topics come from each PDF's bookmarks or contents page.")
+                Text(L("Click a lesson's state to change it, or its name to open the PDF. Topics come from each PDF's bookmarks or contents page."))
                     .font(.caption).foregroundStyle(Theme.mute)
 
                 ForEach(store.concSubjects) { row in
@@ -62,12 +62,12 @@ struct EditalView: View {
                 ForEach(store.lessons(of: row)) { l in lessonRow(l) }
 
                 HStack(spacing: 8) {
-                    Button("Add PDFs as lessons") {
+                    Button(L("Add PDFs as lessons")) {
                         let urls = Picker2.pdfs(multiple: true)
                         if !urls.isEmpty { store.addPDFs(subjectId: row.id, urls: urls) }
                     }
-                    Button("Rename") { renaming = row.id; renameText = row.subject.name }
-                    Button(armed == row.id ? "Confirm: remove from this concurso" : "Remove subject") {
+                    Button(L("Rename")) { renaming = row.id; renameText = row.subject.name }
+                    Button(armed == row.id ? L("Confirm: remove from this concurso") : L("Remove subject")) {
                         if armed == row.id { store.removeSubjectFromConcurso(row.id); armed = nil } else { armed = row.id }
                     }
                 }
@@ -76,17 +76,17 @@ struct EditalView: View {
 
                 if renaming == row.id {
                     HStack {
-                        TextField("Subject name", text: $renameText).onSubmit { saveRename(row.id) }
-                        Button("Save name") { saveRename(row.id) }
-                        Button("Cancel") { renaming = nil }
+                        TextField(L("Subject name"), text: $renameText).onSubmit { saveRename(row.id) }
+                        Button(L("Save name")) { saveRename(row.id) }
+                        Button(L("Cancel")) { renaming = nil }
                     }
                 }
 
                 HStack(alignment: .top) {
-                    TextField("Add lessons without a PDF, one per line",
+                    TextField(L("Add lessons without a PDF, one per line"),
                               text: Binding(get: { lessonText[row.id] ?? "" }, set: { lessonText[row.id] = $0 }), axis: .vertical)
                         .lineLimit(1...4)
-                    Button("Add") {
+                    Button(L("Add")) {
                         let titles = lines(lessonText[row.id] ?? "")
                         if !titles.isEmpty { store.addLessons(subjectId: row.id, titles: titles); lessonText[row.id] = "" }
                     }
@@ -127,27 +127,27 @@ struct EditalView: View {
                     .buttonStyle(StateButtonStyle(state: l.state))
                 if renamingLesson == l.id {
                     Text("\(l.order).")
-                    TextField("Lesson title", text: $lessonTitle).onSubmit { saveLessonTitle(l.id) }
-                    Button("Save") { saveLessonTitle(l.id) }.controlSize(.small)
-                    Button("Cancel") { renamingLesson = nil }.controlSize(.small)
+                    TextField(L("Lesson title"), text: $lessonTitle).onSubmit { saveLessonTitle(l.id) }
+                    Button(L("Save")) { saveLessonTitle(l.id) }.controlSize(.small)
+                    Button(L("Cancel")) { renamingLesson = nil }.controlSize(.small)
                 } else {
                     Button("\(l.order). \(l.title)") {
                         if let f = l.file { NSWorkspace.shared.open(Paths.expand(f)) }
                     }
                     .buttonStyle(.plain)
                     .disabled(l.file == nil)
-                    .help(l.file == nil ? "No PDF attached" : "Open the PDF")
+                    .help(l.file == nil ? L("No PDF attached") : L("Open the PDF"))
                 }
                 Spacer(minLength: 8)
                 Group {
-                    Button("Rename") { renamingLesson = l.id; lessonTitle = l.title }
+                    Button(L("Rename")) { renamingLesson = l.id; lessonTitle = l.title }
                     if (l.topics ?? []).isEmpty {
-                        Button("Add topics") { addingTopicsFor = l.id; topicText = "" }
+                        Button(L("Add topics")) { addingTopicsFor = l.id; topicText = "" }
                     }
-                    Button(l.file == nil ? "Attach PDF" : "Replace PDF") {
+                    Button(l.file == nil ? L("Attach PDF") : L("Replace PDF")) {
                         if let url = Picker2.pdfs(multiple: false).first { store.attachPDF(lesson: l.id, url: url) }
                     }
-                    Button(armed == l.id ? "Confirm remove" : "Remove") {
+                    Button(armed == l.id ? L("Confirm remove") : L("Remove")) {
                         if armed == l.id { store.removeLesson(l.id); armed = nil } else { armed = l.id }
                     }
                 }
@@ -173,13 +173,13 @@ struct EditalView: View {
                     HStack(spacing: 8) {
                         TopicBox(state: st)
                             .onTapGesture { store.cycleTopic(lesson: l.id, topic: t.id) }
-                            .help(["Not started", "In progress", "Done"][st] + " · click to change")
+                            .help(L(["Not started", "In progress", "Done"][st]) + L(" · click to change"))
                         Text([t.num ?? "", t.title].filter { !$0.isEmpty }.joined(separator: " "))
-                        if let page = t.page { Text("p. \(page)").foregroundStyle(Theme.mute) }
-                        if st == 1 { Text("· in progress").foregroundStyle(Theme.mute) }
+                        if let page = t.page { Text(L("p. %ld", page)).foregroundStyle(Theme.mute) }
+                        if st == 1 { Text(L("· in progress")).foregroundStyle(Theme.mute) }
                         Spacer()
                         Button { store.removeTopic(lesson: l.id, topic: t.id) } label: { Image(systemName: "xmark") }
-                            .buttonStyle(.plain).foregroundStyle(Theme.mute).help("Remove topic")
+                            .buttonStyle(.plain).foregroundStyle(Theme.mute).help(L("Remove topic"))
                     }
                     .font(.callout)
                 }
@@ -187,7 +187,7 @@ struct EditalView: View {
             }
             .padding(.vertical, 4)
         } label: {
-            Text("\(done) of \(ts.count) topic\(ts.count == 1 ? "" : "s")\(prog > 0 ? " · \(prog) in progress" : "")")
+            Text(L(ts.count == 1 ? "%ld of %ld topic" : "%ld of %ld topics", done, ts.count) + (prog > 0 ? L(" · %ld in progress", prog) : ""))
                 .font(.caption).foregroundStyle(Theme.mute)
                 .contentShape(Rectangle())
                 .onTapGesture { isOpen.wrappedValue.toggle() }
@@ -197,8 +197,8 @@ struct EditalView: View {
 
     private func addTopicsForm(_ l: Lesson) -> some View {
         HStack(alignment: .top) {
-            TextField("Add topics, one per line", text: $topicText, axis: .vertical).lineLimit(1...6)
-            Button("Add topics") {
+            TextField(L("Add topics, one per line"), text: $topicText, axis: .vertical).lineLimit(1...6)
+            Button(L("Add topics")) {
                 let ls = lines(topicText)
                 if !ls.isEmpty { store.addTopics(lesson: l.id, lines: ls); openTopics.insert(l.id) }
                 topicText = ""; addingTopicsFor = nil
@@ -211,11 +211,11 @@ struct EditalView: View {
 
     private var addSubjectForm: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("New subject")
+            SectionTitle(L("New subject"))
             HStack(alignment: .top) {
-                TextField("Subject name", text: $newSubject)
-                TextField("Lessons, one per line", text: $newSubjectLessons, axis: .vertical).lineLimit(1...6)
-                Button("Add subject") {
+                TextField(L("Subject name"), text: $newSubject)
+                TextField(L("Lessons, one per line"), text: $newSubjectLessons, axis: .vertical).lineLimit(1...6)
+                Button(L("Add subject")) {
                     let name = newSubject.trimmingCharacters(in: .whitespaces)
                     guard !name.isEmpty else { return }
                     store.addSubject(name: name, titles: lines(newSubjectLessons))
@@ -234,12 +234,12 @@ struct EditalView: View {
 
     private func scan() {
         let ids = store.lessonsWithoutTopics
-        guard !ids.isEmpty else { scanMessage = "Every PDF already has topics."; return }
+        guard !ids.isEmpty else { scanMessage = L("Every PDF already has topics."); return }
         scanning = true
         Task {
-            let r = await store.readTopics(for: ids) { i, n, title in scanMessage = "Reading \(i) of \(n): \(title)" }
+            let r = await store.readTopics(for: ids) { i, n, title in scanMessage = L("Reading %ld of %ld: %@", i, n, title) }
             scanning = false
-            scanMessage = "Topics found in \(r.found) of \(ids.count) PDFs" + (r.failed > 0 ? "; \(r.failed) couldn't be read." : ".")
+            scanMessage = L("Topics found in %ld of %ld PDFs", r.found, ids.count) + (r.failed > 0 ? L("; %ld couldn't be read.", r.failed) : ".")
         }
     }
 }

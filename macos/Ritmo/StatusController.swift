@@ -44,11 +44,11 @@ final class StatusController: NSObject, NSMenuDelegate {
             lastRunning = running
         }
         // Idle: the icon alone. Running or paused: the icon and the time left.
-        let text = t.phase == "idle" ? "" : (t.phase == "focus" || t.paused ? "" : "Break ") + Fmt.mmss(store.remainingMs)
+        let text = t.phase == "idle" ? "" : (t.phase == "focus" || t.paused ? "" : L("Break") + " ") + Fmt.mmss(store.remainingMs)
         if text != lastText {
             button.attributedTitle = NSAttributedString(string: text.isEmpty ? "" : " " + text, attributes: [.font: font])
             button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
-            button.toolTip = text.isEmpty ? "Ritmo · \(Fmt.hm(store.todayMinutes)) of \(Fmt.hm(store.goalToday)) today" : nil
+            button.toolTip = text.isEmpty ? "Ritmo · " + L("%@ of %@ today", Fmt.hm(store.todayMinutes), Fmt.hm(store.goalToday)) : nil
             lastText = text
         }
     }
@@ -62,14 +62,14 @@ final class StatusController: NSObject, NSMenuDelegate {
             entry.target = self
             menu.addItem(entry)
         }
-        if t.phase == "idle" { add("Start focus", #selector(startFocus)) }
-        if t.phase != "idle" && !t.paused { add("Pause", #selector(pause)) }
-        if t.paused { add("Resume", #selector(resume)) }
-        if t.phase == "focus" { add("Stop and log", #selector(stop)) }
-        if t.phase == "short" || t.phase == "long" { add("Skip break", #selector(skipBreak)) }
+        if t.phase == "idle" { add(L("Start focus"), #selector(startFocus)) }
+        if t.phase != "idle" && !t.paused { add(L("Pause"), #selector(pause)) }
+        if t.paused { add(L("Resume"), #selector(resume)) }
+        if t.phase == "focus" { add(L("Stop and log"), #selector(stop)) }
+        if t.phase == "short" || t.phase == "long" { add(L("Skip break"), #selector(skipBreak)) }
         menu.addItem(.separator())
-        add("Show Ritmo", #selector(show))
-        menu.addItem(NSMenuItem(title: "Quit Ritmo", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        add(L("Show Ritmo"), #selector(show))
+        menu.addItem(NSMenuItem(title: L("Quit Ritmo"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     @objc private func startFocus() { store.start(); update() }

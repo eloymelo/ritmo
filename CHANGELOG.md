@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-18
+
+- Brazilian Portuguese translation of the macOS app: tabs, buttons, Settings, the menu bar menu and tooltip, notifications, times (1h 20min) and dates.
+- Settings › Language: System, English or Português, with a Restart Ritmo button. It's the same per-app setting as System Settings › General › Language & Region. Subjects, lessons and topics are not translated.
+- Menu bar: only the icon while the timer is idle; today's time and goal are in its tooltip.
+
 ## 0.2.0 — 2026-12-17
 
 First native macOS version (`macos/`), sharing the web version's data folder.

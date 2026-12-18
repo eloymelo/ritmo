@@ -55,7 +55,7 @@ final class Store: ObservableObject {
             let cfg = try? read(Paths.expand(Paths.config), Config.self)
             dataDir = Paths.expand(cfg?.dataDir ?? Paths.defaultData)
             guard let s = try read(file("settings.json"), AppSettings.self) else {
-                loadError = "Ritmo couldn't find settings.json in \(dataDir.path). Set Ritmo up in the web version first."
+                loadError = L("Ritmo couldn't find settings.json in %@. Set Ritmo up in the web version first.", dataDir.path)
                 return
             }
             settings = s
@@ -64,7 +64,7 @@ final class Store: ObservableObject {
             if s.activeConcurso.isEmpty { concurso = nil } else { concurso = try read(file("concursos/\(s.activeConcurso).json"), Concurso.self) }
             loadError = nil
         } catch {
-            loadError = "Ritmo couldn't read its data in \(dataDir.path): \(error)"
+            loadError = L("Ritmo couldn't read its data in %@: %@", dataDir.path, "\(error)")
             return
         }
         if includeTimer, let t = try? read(file("timer.json"), TimerState.self) {
@@ -291,10 +291,10 @@ final class Store: ObservableObject {
             let p = settings?.pomodoro ?? Pomodoro(focus: 40, short: 5, long: 15, longEvery: 4)
             let long = timer.count % max(1, p.longEvery) == 0
             startPhase(long ? "long" : "short")
-            Notifier.post("Focus done. Take a \(long ? p.long : p.short) min break. Today: \(Fmt.hm(minutesOn(Day.key()))) of \(Fmt.hm(goalToday)).")
+            Notifier.post(L("Focus done. Take a %ld min break. Today: %@ of %@.", long ? p.long : p.short, Fmt.hm(minutesOn(Day.key())), Fmt.hm(goalToday)))
         } else {
             timer.phase = "idle"
-            Notifier.post("Break over. Time for the next focus.")
+            Notifier.post(L("Break over. Time for the next focus."))
         }
         saveTimer()
     }

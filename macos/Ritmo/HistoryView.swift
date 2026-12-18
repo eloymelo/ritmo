@@ -20,8 +20,8 @@ struct HistoryView: View {
     @State private var addSubject = ""
     @State private var armed: String?
 
-    private let periods = [("week", "This week"), ("lastweek", "Last week"), ("month", "This month"),
-                           ("lastmonth", "Last month"), ("30", "Last 30 days"), ("custom", "Custom")]
+    private var periods: [(String, String)] { [("week", L("This week")), ("lastweek", L("Last week")), ("month", L("This month")),
+                           ("lastmonth", L("Last month")), ("30", L("Last 30 days")), ("custom", L("Custom"))] }
 
     private func intervals(_ s: Session, focus: Int) -> Int {
         s.kind == "timer" ? 1 : Int((Double(s.minutes) / Double(focus)).rounded())
@@ -58,12 +58,12 @@ struct HistoryView: View {
                 filters(from: from, to: to)
 
                 HStack(alignment: .top, spacing: 14) {
-                    Stat(value: Fmt.hm(total), label: "studied in this period", accent: true)
-                    Stat(value: "\(intervalCount)", label: "work intervals", accent: true)
-                    Stat(value: "\(goalDays)", label: "days at goal", accent: true)
-                    Stat(value: "\(lessons)", label: "lessons studied", accent: true)
-                    Stat(value: "\(early)", label: "stopped early", accent: true)
-                    Stat(value: Fmt.hm(store.allTimeMinutes), label: "total, all time · streak \(streak) day\(streak == 1 ? "" : "s")")
+                    Stat(value: Fmt.hm(total), label: L("studied in this period"), accent: true)
+                    Stat(value: "\(intervalCount)", label: L("work intervals"), accent: true)
+                    Stat(value: "\(goalDays)", label: L("days at goal"), accent: true)
+                    Stat(value: "\(lessons)", label: L("lessons studied"), accent: true)
+                    Stat(value: "\(early)", label: L("stopped early"), accent: true)
+                    Stat(value: Fmt.hm(store.allTimeMinutes), label: L(streak == 1 ? "total, all time · streak %ld day" : "total, all time · streak %ld days", streak))
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
@@ -82,11 +82,11 @@ struct HistoryView: View {
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .day, count: max(1, days.count / 10))) { _ in
                             AxisGridLine()
-                            AxisValueLabel(format: .dateTime.day().month(.twoDigits))
+                            AxisValueLabel(format: .dateTime.day().month(.twoDigits).locale(Lang.locale))
                         }
                     }
                     .frame(height: 260)
-                    Text("Dashed line: daily goal (\(Fmt.hm(goalMinutes)))." + (hours ? "" : " Time added by hand counts as intervals of \(focus) min."))
+                    Text(L("Dashed line: daily goal (%@).", Fmt.hm(goalMinutes)) + (hours ? "" : L(" Time added by hand counts as intervals of %ld min.", focus)))
                         .font(.caption).foregroundStyle(Theme.mute)
                 }
 
@@ -103,20 +103,20 @@ struct HistoryView: View {
 
     private func filters(from: String, to: String) -> some View {
         HStack(alignment: .bottom, spacing: 14) {
-            Picker("Period", selection: $period) { ForEach(periods, id: \.0) { Text($0.1).tag($0.0) } }.frame(maxWidth: 220)
+            Picker(L("Period"), selection: $period) { ForEach(periods, id: \.0) { Text($0.1).tag($0.0) } }.frame(maxWidth: 220)
             if period == "custom" {
-                DatePicker("From", selection: $customFrom, displayedComponents: .date)
-                DatePicker("To", selection: $customTo, displayedComponents: .date)
+                DatePicker(L("From"), selection: $customFrom, displayedComponents: .date)
+                DatePicker(L("To"), selection: $customTo, displayedComponents: .date)
             } else {
                 Text("\(Self.short(from)) – \(Self.short(to))").foregroundStyle(Theme.mute)
             }
-            Picker("Subject", selection: $subject) {
-                Text("All subjects").tag("all")
+            Picker(L("Subject"), selection: $subject) {
+                Text(L("All subjects")).tag("all")
                 ForEach(filterSubjects) { Text($0.name).tag($0.id) }
-                Text("No subject").tag("none")
+                Text(L("No subject")).tag("none")
             }
             .frame(maxWidth: 280)
-            Picker("Chart in", selection: $hours) { Text("Hours").tag(true); Text("Intervals").tag(false) }
+            Picker(L("Chart in"), selection: $hours) { Text(L("Hours")).tag(true); Text(L("Intervals")).tag(false) }
                 .pickerStyle(.segmented).frame(maxWidth: 220)
         }
     }
@@ -126,12 +126,12 @@ struct HistoryView: View {
         for s in list { per[s.subjectId ?? "", default: 0] += s.minutes }
         let rows = per.sorted { $0.value > $1.value }
         return VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("Time per subject")
-            if rows.isEmpty { Text("Nothing logged in this period.").foregroundStyle(Theme.mute) }
+            SectionTitle(L("Time per subject"))
+            if rows.isEmpty { Text(L("Nothing logged in this period.")).foregroundStyle(Theme.mute) }
             ForEach(rows, id: \.key) { row in
                 let id = row.key, minutes = row.value
                 HStack(spacing: 12) {
-                    Text(store.subjects.first { $0.id == id }?.name ?? "No subject").frame(maxWidth: .infinity, alignment: .leading)
+                    Text(store.subjects.first { $0.id == id }?.name ?? L("No subject")).frame(maxWidth: .infinity, alignment: .leading)
                     Bar(fraction: total > 0 ? Double(minutes) / Double(total) : 0).frame(width: 140)
                     Text(Fmt.hm(minutes)).monospacedDigit().frame(width: 70, alignment: .trailing)
                 }
@@ -143,16 +143,16 @@ struct HistoryView: View {
     private func sessionsList(_ list: [Session]) -> some View {
         let recent = list.sorted { ($0.start ?? $0.date) > ($1.start ?? $1.date) }
         return VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("Sessions")
+            SectionTitle(L("Sessions"))
             HStack(alignment: .bottom, spacing: 10) {
-                DatePicker("Date", selection: $addDate, in: ...Date(), displayedComponents: .date).labelsHidden()
-                TextField("Minutes", text: $addMinutes).frame(width: 80)
-                Picker("Subject", selection: $addSubject) {
-                    Text("No subject").tag("")
+                DatePicker(L("Date"), selection: $addDate, in: ...Date(), displayedComponents: .date).labelsHidden()
+                TextField(L("Minutes"), text: $addMinutes).frame(width: 80)
+                Picker(L("Subject"), selection: $addSubject) {
+                    Text(L("No subject")).tag("")
                     ForEach(store.concSubjects) { Text($0.subject.name).tag($0.subject.id) }
                 }
                 .labelsHidden()
-                Button("Add time") {
+                Button(L("Add time")) {
                     if let m = Int(addMinutes.trimmingCharacters(in: .whitespaces)), m > 0 {
                         store.addManualSession(date: addDate, minutes: m, subjectId: addSubject)
                         addMinutes = ""
@@ -160,19 +160,19 @@ struct HistoryView: View {
                 }
                 .buttonStyle(.borderedProminent).tint(Theme.accent)
             }
-            if recent.isEmpty { Text("No sessions in this period.").foregroundStyle(Theme.mute) }
+            if recent.isEmpty { Text(L("No sessions in this period.")).foregroundStyle(Theme.mute) }
             ForEach(recent) { s in
                 HStack(spacing: 10) {
                     Text(Self.short(s.date)).frame(width: 64, alignment: .leading)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(store.subjects.first { $0.id == s.subjectId }?.name ?? ((s.label ?? "").isEmpty ? "No subject" : s.label!))
+                        Text(store.subjects.first { $0.id == s.subjectId }?.name ?? ((s.label ?? "").isEmpty ? L("No subject") : s.label!))
                         if let lid = s.lessonId, let l = store.lesson(lid) {
                             Text("\(l.order). \(l.title)").font(.caption).foregroundStyle(Theme.mute)
                         }
                     }
                     Spacer()
                     Text(Fmt.hm(s.minutes)).monospacedDigit()
-                    Button(armed == s.id ? "Confirm" : "Delete") {
+                    Button(armed == s.id ? L("Confirm") : L("Delete")) {
                         if armed == s.id { store.deleteSession(s.id); armed = nil } else { armed = s.id }
                     }
                     .controlSize(.small)
@@ -254,6 +254,6 @@ struct HistoryView: View {
     }
 
     static func short(_ key: String) -> String {
-        date(key).formatted(.dateTime.day().month(.abbreviated))
+        Fmt.dayMonth(date(key))
     }
 }
