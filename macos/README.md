@@ -13,20 +13,18 @@ Native version of Ritmo (SwiftUI and AppKit). It reads and writes the same data 
 
 First-time setup (creating the data folder and the first concurso) still happens in the web version.
 
-## Building
+## Building and installing
 
-Needs Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen), which makes the Xcode project from `project.yml`:
+Needs Xcode (selected with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Then:
 
 ```bash
-brew install xcodegen
 cd macos
-xcodegen
-open Ritmo.xcodeproj
+./install.sh
 ```
 
-In Xcode choose the **Ritmo** scheme and **My Mac**, then Product › Run (Cmd+R). It signs to run locally, so no Apple developer account is needed.
+The script makes the Xcode project from `project.yml`, builds a release copy, quits Ritmo if it's running, puts the new copy in `/Applications`, removes the build folder and opens Ritmo again. It signs to run locally, so no Apple developer account is needed.
 
-`Ritmo.xcodeproj` is generated: change `project.yml` and run `xcodegen` again rather than editing the project in Xcode.
+To work on the code in Xcode instead: `xcodegen && open Ritmo.xcodeproj`, then Product › Run (Cmd+R). `Ritmo.xcodeproj` and `Ritmo/Info.plist` are generated: change `project.yml` and run `xcodegen` again rather than editing them in Xcode.
 
 ## Using it next to the web version
 
