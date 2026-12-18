@@ -22,7 +22,7 @@ final class StatusController: NSObject, NSMenuDelegate {
     }()
 
     private let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-    private var lastText = ""
+    private var lastText = "-"
     private var lastRunning: Bool?
 
     init(store: Store) {
@@ -43,14 +43,12 @@ final class StatusController: NSObject, NSMenuDelegate {
             button.image = running ? runningImage : idleImage
             lastRunning = running
         }
-        let text: String
-        if t.phase == "idle" {
-            text = "\(Fmt.hm(store.todayMinutes)) / \(Fmt.hm(store.goalToday))"
-        } else {
-            text = (t.phase == "focus" || t.paused ? "" : "Break ") + Fmt.mmss(store.remainingMs)
-        }
+        // Idle: the icon alone. Running or paused: the icon and the time left.
+        let text = t.phase == "idle" ? "" : (t.phase == "focus" || t.paused ? "" : "Break ") + Fmt.mmss(store.remainingMs)
         if text != lastText {
-            button.attributedTitle = NSAttributedString(string: " " + text, attributes: [.font: font])
+            button.attributedTitle = NSAttributedString(string: text.isEmpty ? "" : " " + text, attributes: [.font: font])
+            button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+            button.toolTip = text.isEmpty ? "Ritmo · \(Fmt.hm(store.todayMinutes)) of \(Fmt.hm(store.goalToday)) today" : nil
             lastText = text
         }
     }
