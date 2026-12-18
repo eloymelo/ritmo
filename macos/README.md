@@ -11,8 +11,7 @@ Native version of Ritmo (SwiftUI and AppKit). It reads and writes the same data 
 - **History:** period, subject and unit filters, a daily chart against the goal, time per subject, all-time total, streak, and sessions with time added by hand.
 - **Settings:** daily goal, timer lengths, study cycle, switching concurso, importing a course folder, test notification, language, data folder.
 - **English and Brazilian Portuguese.** Settings › Language picks System (follows the Mac), English or Português; Restart Ritmo applies it. Your subjects, lessons and topics are shown as you wrote them.
-
-First-time setup (creating the data folder and the first concurso) still happens in the web version.
+- **First-time setup:** when the data folder has no Ritmo data, a setup screen asks for the data folder (or an existing one to open), the daily goal and the first concurso, with an optional course folder to import.
 
 ## Building and installing
 

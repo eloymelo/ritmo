@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- First-time setup in the Mac app: when the data folder has no Ritmo data, a setup screen asks for the data folder, the daily goal and the first concurso, with an optional course folder to import. The web version is no longer needed to start. If the folder Ritmo was set to use turns up empty (for example, iCloud Drive still downloading), the setup screen says so and offers Check again before setting up anew.
+- Starting the timer does nothing until there's data, so no stray `timer.json` is written into an empty folder.
 - Bundle ID is now `com.eloymelo.ritmo.mac`, so notifications show the app icon. macOS keeps the icon an app had when it first asked for notification permission, and the earliest builds had none. Ritmo asks for permission once more after updating, and a Language choice other than System needs picking again.
 - App icon: back to the dark tile of the web version, with the same ring and R.
 - Today: a GitHub-style grid of study days under the edital progress, one column per week, as many weeks as fit. The colour shows how much of that day's goal was met; hover a day for its time.

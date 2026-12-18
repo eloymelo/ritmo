@@ -14,16 +14,18 @@ struct ContentView: View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 18) {
                 Text("Ritmo").font(.system(size: 24, weight: .semibold, design: .serif)).italic().foregroundStyle(Theme.accent)
-                ForEach(Array(Tab.allCases.enumerated()), id: \.element) { i, t in
-                    Button { tab = t } label: {
-                        Text(t.title)
-                            .font(.system(size: 16, design: .serif))
-                            .italic(tab == t)
-                            .foregroundStyle(tab == t ? Theme.accent : Theme.ink)
-                            .underline(tab == t)
+                if !store.needsSetup {
+                    ForEach(Array(Tab.allCases.enumerated()), id: \.element) { i, t in
+                        Button { tab = t } label: {
+                            Text(t.title)
+                                .font(.system(size: 16, design: .serif))
+                                .italic(tab == t)
+                                .foregroundStyle(tab == t ? Theme.accent : Theme.ink)
+                                .underline(tab == t)
+                        }
+                        .buttonStyle(.plain)
+                        .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                     }
-                    .buttonStyle(.plain)
-                    .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                 }
                 Spacer()
                 Text(store.concurso?.name ?? "").font(.callout).foregroundStyle(Theme.mute)
@@ -32,7 +34,9 @@ struct ContentView: View {
             .padding(.vertical, 12)
             Divider().overlay(Theme.line)
 
-            if let error = store.loadError {
+            if store.needsSetup {
+                SetupView()
+            } else if let error = store.loadError {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(L("Ritmo can't load your data")).font(.system(size: 28, weight: .semibold, design: .serif))
                     Text(error).foregroundStyle(Theme.mute).textSelection(.enabled)

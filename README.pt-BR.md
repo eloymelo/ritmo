@@ -30,9 +30,13 @@ Requer macOS 14 ou mais recente, em Mac com Apple silicon ou Intel.
 
 ## Primeiro uso
 
-> **Limitação conhecida:** o app de Mac ainda não cria uma pasta de dados nova. Ele abre uma que já existe. A configuração inicial (a pasta de dados, a meta diária e o primeiro concurso) ainda é feita na [versão web](#versão-web), que só roda dentro do app Claude para desktop. Fazer essa configuração no próprio app de Mac está nos planos.
+Na primeira vez que abre, o Ritmo pede três coisas:
 
-Com a pasta de dados pronta, importe o curso em Ajustes › **Importar pasta de curso…** e depois use **Encontrar tópicos nos PDFs** na aba Edital.
+1. **Pasta de dados:** onde seus dados ficam. Por padrão, iCloud Drive › Ritmo, ou qualquer pasta que você escolher. Escolha uma pasta que já tenha dados do Ritmo para abri-la como está.
+2. **Meta diária** em horas e minutos.
+3. **Primeiro concurso:** o nome e, se quiser, a pasta do curso para importar.
+
+Depois abra a aba Edital e clique em **Encontrar tópicos nos PDFs**. Tudo o que foi definido na configuração pode ser mudado depois nos Ajustes.
 
 ## Estrutura da pasta do curso
 
@@ -66,7 +70,7 @@ O script compila uma versão release e a instala em `/Applications`. Detalhes so
 
 ## Versão web
 
-A pasta `web/` guarda a primeira versão, um piloto de página única que roda como app instalado pelo app Claude para desktop. Ela lê e grava a mesma pasta de dados. Fica no repositório por causa da configuração inicial e não é mais desenvolvida.
+A pasta `web/` guarda a primeira versão, um piloto de página única que roda como app instalado pelo app Claude para desktop. Ela lê e grava a mesma pasta de dados. Fica no repositório como referência e não é mais desenvolvida.
 
 ## Repositório
 

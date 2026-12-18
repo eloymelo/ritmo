@@ -1,6 +1,6 @@
 # Data format
 
-Ritmo keeps all its data as plain JSON files in one folder, the **data folder**. Any version of Ritmo (the web pilot now, the native Mac app later) reads and writes the same files, so switching versions loses nothing.
+Ritmo keeps all its data as plain JSON files in one folder, the **data folder**. Both versions of Ritmo (the Mac app and the earlier web pilot) read and write the same files, so switching versions loses nothing.
 
 Every file is written whole: first to `<name>.tmp`, then renamed over the old file, so a crash never leaves half a file behind. All files are UTF-8, indented with two spaces.
 

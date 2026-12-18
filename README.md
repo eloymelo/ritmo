@@ -30,9 +30,13 @@ Requires macOS 14 or later, on Apple silicon or Intel.
 
 ## First run
 
-> **Known limit:** the Mac app can't create a new data folder yet. It opens an existing one. First-time setup (the data folder, the daily goal and the first concurso) is still done in the [web version](#web-version), which only runs inside the Claude desktop app. Setting up from the Mac app itself is planned.
+The first time it opens, Ritmo asks for three things:
 
-With a data folder in place, import your course in Settings › **Import a course folder…**, then use **Find topics in the PDFs** in the Edital tab.
+1. **Data folder:** where your data lives. iCloud Drive › Ritmo by default, or any folder you choose. Pick a folder that already has Ritmo data to open it as it is.
+2. **Daily goal** in hours and minutes.
+3. **First concurso:** its name, and optionally your course folder to import.
+
+Then open the Edital tab and click **Find topics in the PDFs**. Everything from setup can be changed later in Settings.
 
 ## Course folder layout
 
@@ -66,7 +70,7 @@ The script builds a release copy and installs it in `/Applications`. Details on 
 
 ## Web version
 
-`web/` holds the first version, a single-page pilot that runs as an app installed from the Claude desktop app. It reads and writes the same data folder. It's kept for the first-time setup and is no longer developed.
+`web/` holds the first version, a single-page pilot that runs as an app installed from the Claude desktop app. It reads and writes the same data folder. It's kept for reference and is no longer developed.
 
 ## Repository
 

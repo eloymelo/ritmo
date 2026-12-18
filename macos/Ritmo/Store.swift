@@ -11,6 +11,8 @@ final class Store: ObservableObject {
     @Published var timer = TimerState()
     @Published var now = Date()
     @Published var loadError: String?
+    /// True when the data folder has no settings.json yet: the first-run setup shows instead of the app.
+    @Published var needsSetup = false
 
     var dataDir = Paths.expand(Paths.defaultData)
     var onTick: (() -> Void)?
@@ -55,15 +57,20 @@ final class Store: ObservableObject {
             let cfg = try? read(Paths.expand(Paths.config), Config.self)
             dataDir = Paths.expand(cfg?.dataDir ?? Paths.defaultData)
             guard let s = try read(file("settings.json"), AppSettings.self) else {
-                loadError = L("Ritmo couldn't find settings.json in %@. Set Ritmo up in the web version first.", dataDir.path)
+                settings = nil
+                concurso = nil
+                loadError = nil
+                needsSetup = true
                 return
             }
+            needsSetup = false
             settings = s
             subjects = try read(file("subjects.json"), SubjectsFile.self)?.subjects ?? []
             sessions = try read(file("sessions.json"), SessionsFile.self)?.sessions ?? []
             if s.activeConcurso.isEmpty { concurso = nil } else { concurso = try read(file("concursos/\(s.activeConcurso).json"), Concurso.self) }
             loadError = nil
         } catch {
+            needsSetup = false
             loadError = L("Ritmo couldn't read its data in %@: %@", dataDir.path, "\(error)")
             return
         }
@@ -245,7 +252,7 @@ final class Store: ObservableObject {
     }
 
     func start() {
-        guard timer.phase != "focus" else { return }
+        guard settings != nil, timer.phase != "focus" else { return }
         startPhase("focus")
         saveTimer()
     }

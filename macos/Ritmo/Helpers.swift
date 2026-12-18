@@ -5,6 +5,12 @@ enum Paths {
     static let config = "~/Library/Application Support/Ritmo/config.json"
     static let defaultData = "~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo"
 
+    /// Where a new data folder goes: iCloud Drive when it's turned on, otherwise Documents.
+    static var suggestedData: URL {
+        let icloud = expand("~/Library/Mobile Documents/com~apple~CloudDocs")
+        return FileManager.default.fileExists(atPath: icloud.path) ? icloud.appendingPathComponent("Ritmo") : expand("~/Documents/Ritmo")
+    }
+
     static func expand(_ path: String) -> URL {
         if path.hasPrefix("~/") {
             return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(String(path.dropFirst(2)))

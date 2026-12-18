@@ -300,6 +300,16 @@ extension Store {
         reload()
     }
 
+    /// A new, empty concurso with an id made from its name that no other concurso uses. Not saved yet.
+    func makeConcurso(name: String, folder: URL?) -> Concurso {
+        let base = Norm.norm(name).replacingOccurrences(of: " ", with: "-")
+        let taken = Set(concursoList().map(\.id))
+        var id = base.isEmpty ? "concurso" : base, n = 2
+        while taken.contains(id) { id = "\(base.isEmpty ? "concurso" : base)-\(n)"; n += 1 }
+        return Concurso(version: 1, id: id, name: name, folder: folder.map { Store.tilde($0) }, subjects: [],
+                        cycle: Cycle(days: Array(repeating: [], count: 7), pos: 0, posDate: Day.key()))
+    }
+
     // MARK: Import
 
     func scanCourse(_ root: URL) throws -> [ImportSubject] {
@@ -327,14 +337,7 @@ extension Store {
     /// Imports the scanned subjects into a new concurso, or into the active one. Lessons with the same order and title keep their progress.
     func applyImport(_ plan: [ImportSubject], name: String, folder: URL, intoCurrent: Bool) {
         var conc: Concurso
-        if intoCurrent, let c = concurso { conc = c } else {
-            let base = Norm.norm(name).replacingOccurrences(of: " ", with: "-")
-            let taken = Set(concursoList().map(\.id))
-            var id = base.isEmpty ? "concurso" : base, n = 2
-            while taken.contains(id) { id = "\(base)-\(n)"; n += 1 }
-            conc = Concurso(version: 1, id: id, name: name, folder: Store.tilde(folder), subjects: [],
-                            cycle: Cycle(days: Array(repeating: [], count: 7), pos: 0, posDate: Day.key()))
-        }
+        if intoCurrent, let c = concurso { conc = c } else { conc = makeConcurso(name: name, folder: folder) }
         for ps in plan {
             let si: Int
             if !ps.match.isEmpty, let i = subjects.firstIndex(where: { $0.id == ps.match }) {
