@@ -1,34 +1,38 @@
 # Ritmo
 
-A study tracker and Pomodoro timer for concursos (Brazilian public service exams).
+**English** · [Português](README.pt-BR.md)
 
-Ritmo turns your course folder into an edital checklist and times your study against a daily goal:
+A study tracker and Pomodoro timer for concursos, Brazil's public service exams, as a native Mac app.
 
-- **Edital progress:** import a folder with one subfolder per subject and numbered PDFs inside. Each PDF becomes a lesson; Ritmo reads the topics from each PDF's table of contents. Mark lessons and topics as you go and see how much of the edital you've covered, overall and per subject.
-- **Timer:** Pomodoro intervals (40/5/15 by default) tagged with the subject and lesson you're studying. Only focus time counts. Menu bar timer and notifications.
-- **Daily goal:** set in hours and minutes; each day keeps the goal it had, so raising it later doesn't change the past.
-- **Study cycle:** a seven-day cycle (D1–D7) that shows what to study today and the next unfinished lesson of each subject.
-- **History:** time per day against the goal, time per subject, all-time total, streak, and every session, with time added by hand when you studied away from the computer.
-- **Several concursos:** subjects belong to you, not to one exam, so progress in a subject carries over when you start another concurso that uses it.
+Ritmo turns your course folder into an edital checklist and times your study against a daily goal. It shows how much of the edital you've covered, what the study cycle says to study today, and how many hours you've put in.
 
-All data stays on your computer as plain JSON files in a folder you choose (iCloud Drive by default). The format is documented in [docs/data-format.md](docs/data-format.md).
+## Features
 
-## Versions
+- **Edital progress.** Import a course folder with one subfolder per subject and numbered PDFs inside. Each PDF becomes a lesson, and Ritmo reads its topics from the PDF's bookmarks or contents page. Mark lessons and topics as you go, overall and per subject.
+- **Pomodoro timer.** Focus intervals of 40 minutes with 5-minute breaks and a 15-minute long break by default, tagged with the subject and lesson. Only focus time counts toward your hours.
+- **Menu bar timer.** The time left, with seconds, and a menu to start, pause, resume, stop and log, or skip a break.
+- **Notifications** with the system sound at the end of each focus and break.
+- **Daily goal** in hours and minutes. Each day keeps the goal it had, so raising it later doesn't change the past.
+- **Study cycle.** A seven-day cycle (D1–D7) that shows what to study today and the next unfinished lesson of each subject.
+- **Study days grid.** A GitHub-style grid on the Today screen, each day coloured by how much of that day's goal you met.
+- **History.** Time per day against the goal, time per subject, all-time total, streak, and every session. You can add time by hand for study away from the computer.
+- **Several concursos.** Subjects belong to you, not to one exam, so progress in a subject carries over to the next concurso that uses it.
+- **English and Brazilian Portuguese**, chosen in Settings.
 
-| Folder | What | Status |
-|---|---|---|
-| `web/` | Single-file web app, installed as a desktop app from the Claude desktop app | v0.1.0, in use |
-| `macos/` | Native macOS app (SwiftUI) reading the same data folder | v0.3.0: timer, Today, Edital, History and Settings, in English or Portuguese; DMG in Releases; see [macos/README.md](macos/README.md) |
+## Install
 
-## Running the web version
+1. Download the latest `Ritmo-<version>.dmg` from [Releases](https://github.com/eloymelo/ritmo/releases/latest).
+2. Open the DMG and drag Ritmo into Applications.
+3. Open Ritmo. macOS blocks it the first time, because the app isn't notarized by Apple (that needs a paid developer account). Go to System Settings › Privacy & Security and click **Open Anyway**. You only do this once.
+4. Allow notifications when Ritmo asks.
 
-`web/index.html` is a self-contained page that uses the Claude desktop app's `desktop` capability for file access, notifications and the menu bar item. It runs as an artifact installed from the Claude desktop app ("Install as app"); opened in an ordinary browser it only shows an install notice.
+Requires macOS 14 or later, on Apple silicon or Intel.
 
-On first start it asks for file access, then for:
+## First run
 
-1. the data folder (default `~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo`);
-2. the course folder to import;
-3. the daily goal and today's cycle day.
+> **Known limit:** the Mac app can't create a new data folder yet. It opens an existing one. First-time setup (the data folder, the daily goal and the first concurso) is still done in the [web version](#web-version), which only runs inside the Claude desktop app. Setting up from the Mac app itself is planned.
+
+With a data folder in place, import your course in Settings › **Import a course folder…**, then use **Find topics in the PDFs** in the Edital tab.
 
 ## Course folder layout
 
@@ -42,12 +46,38 @@ My course/
     ...
 ```
 
-The number before the title sets the lesson order. Folder names without accents get them back for common words (Portugues → Português, Matematica → Matemática), and every name can be edited during import.
+The number before the title sets the lesson order. Folder names without accents get them back for common words (Portugues → Português, Matematica → Matemática), and every name can be edited during import. PDFs stay where they are; Ritmo links to them.
 
-## Known limits (web version)
+## Your data
 
-- The menu bar item can't show seconds while running and still keep a clickable menu, because every text change rebuilds its menu. It shows minutes while running and seconds when paused. The native app removes this limit.
-- PDFs attached inside the app are copied into the data folder, because the page can't see where a picked file lives.
+Everything stays on your computer as plain JSON files in a folder you choose, by default `iCloud Drive › Ritmo`. There's no account, server or tracking. The files are documented in [docs/data-format.md](docs/data-format.md), so you can back them up, read them or move them.
+
+## Build from source
+
+You need Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`):
+
+```bash
+git clone https://github.com/eloymelo/ritmo.git
+cd ritmo/macos
+./install.sh
+```
+
+The script builds a release copy and installs it in `/Applications`. Details on building, releases and translations are in [macos/README.md](macos/README.md).
+
+## Web version
+
+`web/` holds the first version, a single-page pilot that runs as an app installed from the Claude desktop app. It reads and writes the same data folder. It's kept for the first-time setup and is no longer developed.
+
+## Repository
+
+| Path | What it is |
+|---|---|
+| `macos/` | The Mac app (SwiftUI and AppKit) |
+| `web/` | The web pilot |
+| `docs/data-format.md` | The data folder's files |
+| `CHANGELOG.md` | Changes per version |
+
+The code is on [GitHub](https://github.com/eloymelo/ritmo), with a mirror on [Codeberg](https://codeberg.org/eloymelo/ritmo). Releases with the DMG are on GitHub.
 
 ## License
 
