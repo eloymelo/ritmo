@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Bundle ID is now `com.eloymelo.ritmo.mac`, so notifications show the app icon. macOS keeps the icon an app had when it first asked for notification permission, and the earliest builds had none. Ritmo asks for permission once more after updating, and a Language choice other than System needs picking again.
 - App icon: back to the dark tile of the web version, with the same ring and R.
 - Today: a GitHub-style grid of study days under the edital progress, one column per week, as many weeks as fit. The colour shows how much of that day's goal was met; hover a day for its time.
 

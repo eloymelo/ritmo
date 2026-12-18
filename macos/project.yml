@@ -40,7 +40,7 @@ targets:
         NSPrincipalClass: NSApplication
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.eloymelo.ritmo
+        PRODUCT_BUNDLE_IDENTIFIER: com.eloymelo.ritmo.mac
         PRODUCT_NAME: Ritmo
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
