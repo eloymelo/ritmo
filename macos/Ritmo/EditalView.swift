@@ -10,6 +10,8 @@ struct EditalView: View {
     @State private var armed: String?
     @State private var renaming: String?
     @State private var renameText = ""
+    @State private var renamingLesson: String?
+    @State private var lessonTitle = ""
     @State private var addingTopicsFor: String?
     @State private var topicText = ""
     @State private var lessonText: [String: String] = [:]
@@ -105,6 +107,11 @@ struct EditalView: View {
         .padding(.vertical, 4)
     }
 
+    private func saveLessonTitle(_ id: String) {
+        store.renameLesson(id, to: lessonTitle)
+        renamingLesson = nil
+    }
+
     private func saveRename(_ id: String) {
         let name = renameText.trimmingCharacters(in: .whitespaces)
         if !name.isEmpty { store.renameSubject(id, to: name) }
@@ -118,14 +125,22 @@ struct EditalView: View {
             HStack(spacing: 10) {
                 Button(stateNames[min(2, max(0, l.state))]) { store.cycleLessonState(l.id) }
                     .buttonStyle(StateButtonStyle(state: l.state))
-                Button("\(l.order). \(l.title)") {
-                    if let f = l.file { NSWorkspace.shared.open(Paths.expand(f)) }
+                if renamingLesson == l.id {
+                    Text("\(l.order).")
+                    TextField("Lesson title", text: $lessonTitle).onSubmit { saveLessonTitle(l.id) }
+                    Button("Save") { saveLessonTitle(l.id) }.controlSize(.small)
+                    Button("Cancel") { renamingLesson = nil }.controlSize(.small)
+                } else {
+                    Button("\(l.order). \(l.title)") {
+                        if let f = l.file { NSWorkspace.shared.open(Paths.expand(f)) }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(l.file == nil)
+                    .help(l.file == nil ? "No PDF attached" : "Open the PDF")
                 }
-                .buttonStyle(.plain)
-                .disabled(l.file == nil)
-                .help(l.file == nil ? "No PDF attached" : "Open the PDF")
                 Spacer(minLength: 8)
                 Group {
+                    Button("Rename") { renamingLesson = l.id; lessonTitle = l.title }
                     if (l.topics ?? []).isEmpty {
                         Button("Add topics") { addingTopicsFor = l.id; topicText = "" }
                     }

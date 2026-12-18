@@ -61,3 +61,40 @@ enum Picker2 {
         return panel.runModal() == .OK ? panel.url : nil
     }
 }
+
+/// A number you can type or step: "Focus [40] ⌃⌄ min". Typed digits count at once, no Enter needed.
+struct NumberField: View {
+    var label: String
+    @Binding var value: Int
+    var range: ClosedRange<Int>
+    var step = 1
+    var unit = ""
+    @State private var text = ""
+
+    init(label: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, unit: String = "") {
+        self.label = label
+        self._value = value
+        self.range = range
+        self.step = step
+        self.unit = unit
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(label)
+            TextField(label, text: $text)
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
+                .frame(width: 52)
+                .onChange(of: text) { _, new in
+                    let digits = new.filter(\.isNumber)
+                    if digits != new { text = digits }
+                    if let n = Int(digits) { value = n }
+                }
+            Stepper(label, value: $value, in: range, step: step).labelsHidden()
+            if !unit.isEmpty { Text(unit).foregroundStyle(Theme.mute) }
+        }
+        .onAppear { text = "\(value)" }
+        .onChange(of: value) { _, new in if Int(text) != new { text = "\(new)" } }
+    }
+}

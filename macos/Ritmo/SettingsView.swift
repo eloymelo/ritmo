@@ -56,9 +56,10 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle("Daily goal")
             HStack(spacing: 12) {
-                Stepper("\(goalHours) h", value: $goalHours, in: 0...16)
-                Stepper("\(goalMinutes) min", value: $goalMinutes, in: 0...55, step: 5)
+                NumberField(label: "Hours", value: $goalHours, range: 0...16, unit: "h")
+                NumberField(label: "Minutes", value: $goalMinutes, range: 0...59, step: 5, unit: "min")
                 Button("Save goal") {
+                    goalHours = min(max(goalHours, 0), 16); goalMinutes = min(max(goalMinutes, 0), 59)
                     store.setGoal(minutes: goalHours * 60 + goalMinutes)
                     flash("Daily goal saved: \(Fmt.hm(goalHours * 60 + goalMinutes)) from today.")
                 }
@@ -72,17 +73,24 @@ struct SettingsView: View {
     private var timerSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle("Timer")
-            HStack(spacing: 16) {
-                Stepper("Focus \(focus) min", value: $focus, in: 1...180)
-                Stepper("Short break \(shortBreak) min", value: $shortBreak, in: 1...60)
-                Stepper("Long break \(longBreak) min", value: $longBreak, in: 1...120)
-                Stepper("Long break after \(longEvery)", value: $longEvery, in: 1...12)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { timerFields }
+                VStack(alignment: .leading, spacing: 8) { timerFields }
             }
             Button("Save timer") {
+                focus = min(max(focus, 1), 180); shortBreak = min(max(shortBreak, 1), 60)
+                longBreak = min(max(longBreak, 1), 120); longEvery = min(max(longEvery, 1), 12)
                 store.setPomodoro(Pomodoro(focus: focus, short: shortBreak, long: longBreak, longEvery: longEvery))
                 flash("Timer saved.")
             }
         }
+    }
+
+    @ViewBuilder private var timerFields: some View {
+        NumberField(label: "Focus", value: $focus, range: 1...180, unit: "min")
+        NumberField(label: "Short break", value: $shortBreak, range: 1...60, unit: "min")
+        NumberField(label: "Long break", value: $longBreak, range: 1...120, unit: "min")
+        NumberField(label: "Long break after", value: $longEvery, range: 1...12, unit: "intervals")
     }
 
     private var cycleSection: some View {

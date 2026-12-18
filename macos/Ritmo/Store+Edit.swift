@@ -61,6 +61,14 @@ extension Store {
         saveSubjects()
     }
 
+    /// Changes the title shown. The lesson's key keeps the file's title, so a later import still recognises it.
+    func renameLesson(_ id: String, to title: String) {
+        let t = title.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return }
+        editLesson(id) { $0.title = t }
+        saveSubjects()
+    }
+
     func addTopics(lesson id: String, lines: [String]) {
         let re = try? NSRegularExpression(pattern: #"^(\d+(?:\.\d+)*)\.?\s+(.*)$"#)
         let new = lines.map { line -> Topic in
