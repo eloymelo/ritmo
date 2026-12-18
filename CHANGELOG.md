@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New default data folder: `~/Library/Application Support/Ritmo`, Apple's place for files an app manages, instead of the iCloud Drive root. Choosing a folder in iCloud Drive still works for sharing data between Macs. Existing setups keep their folder, and with no `config.json` Ritmo still opens data in the old iCloud Drive › Ritmo.
 - First-time setup in the Mac app: when the data folder has no Ritmo data, a setup screen asks for the data folder, the daily goal and the first concurso, with an optional course folder to import. The web version is no longer needed to start. If the folder Ritmo was set to use turns up empty (for example, iCloud Drive still downloading), the setup screen says so and offers Check again before setting up anew.
 - Starting the timer does nothing until there's data, so no stray `timer.json` is written into an empty folder.
 - Bundle ID is now `com.eloymelo.ritmo.mac`, so notifications show the app icon. macOS keeps the icon an app had when it first asked for notification permission, and the earliest builds had none. Ritmo asks for permission once more after updating, and a Language choice other than System needs picking again.

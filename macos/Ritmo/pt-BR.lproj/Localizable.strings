@@ -148,7 +148,7 @@
 "Start using Ritmo" = "Começar a usar o Ritmo";
 "This folder already has Ritmo data. Ritmo will open it as it is." = "Esta pasta já tem dados do Ritmo. O Ritmo vai abri-los como estão.";
 "Ritmo was set to use this folder but found no data in it. If it's in iCloud Drive and still downloading, wait and click Check again. Otherwise, set up a new folder below." = "O Ritmo estava configurado para usar esta pasta, mas não encontrou dados nela. Se ela está no iCloud Drive e ainda está baixando, espere e clique em Verificar de novo. Se não, configure uma pasta nova abaixo.";
-"Ritmo keeps everything here as plain JSON files. In iCloud Drive they're on your other Macs too." = "O Ritmo guarda tudo aqui em arquivos JSON simples. No iCloud Drive, eles ficam também nos seus outros Macs.";
+"Ritmo keeps everything here as plain JSON files, in its own folder in your Library, which Time Machine backs up. To use Ritmo on more than one Mac, choose a folder in iCloud Drive instead." = "O Ritmo guarda tudo aqui em arquivos JSON simples, numa pasta própria dentro da sua Biblioteca, que o Time Machine inclui no backup. Para usar o Ritmo em mais de um Mac, escolha uma pasta no iCloud Drive.";
 "Ritmo couldn't write to %@. Choose another folder." = "O Ritmo não conseguiu gravar em %@. Escolha outra pasta.";
 "Break" = "Descanso";
 "%@ of %@ today" = "%@ de %@ hoje";

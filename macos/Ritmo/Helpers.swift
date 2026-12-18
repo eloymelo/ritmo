@@ -3,12 +3,17 @@ import SwiftUI
 
 enum Paths {
     static let config = "~/Library/Application Support/Ritmo/config.json"
-    static let defaultData = "~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo"
+    /// Where data goes by default: the app's own folder in Application Support, as Apple recommends for
+    /// files the app manages. Choose a folder in iCloud Drive to use Ritmo on more than one Mac.
+    static let defaultData = "~/Library/Application Support/Ritmo"
+    /// The default before 0.4.0, still read when there's no config.json and data is there.
+    static let legacyData = "~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo"
 
-    /// Where a new data folder goes: iCloud Drive when it's turned on, otherwise Documents.
-    static var suggestedData: URL {
-        let icloud = expand("~/Library/Mobile Documents/com~apple~CloudDocs")
-        return FileManager.default.fileExists(atPath: icloud.path) ? icloud.appendingPathComponent("Ritmo") : expand("~/Documents/Ritmo")
+    /// The data folder to use when config.json doesn't name one.
+    static var fallbackData: URL {
+        let legacy = expand(legacyData)
+        let hasLegacy = FileManager.default.fileExists(atPath: legacy.appendingPathComponent("settings.json").path)
+        return hasLegacy ? legacy : expand(defaultData)
     }
 
     static func expand(_ path: String) -> URL {

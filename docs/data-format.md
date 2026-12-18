@@ -8,7 +8,7 @@ Every file is written whole: first to `<name>.tmp`, then renamed over the old fi
 
 | Path | What it is |
 |---|---|
-| `~/Library/Application Support/Ritmo/config.json` | Points to the data folder. The only file outside it. |
+| `~/Library/Application Support/Ritmo/config.json` | Points to the data folder. With the default data folder it sits next to the data files; with any other folder it's the only file outside it. |
 | `<data folder>/settings.json` | Daily goals, timer lengths, active concurso |
 | `<data folder>/subjects.json` | Every subject, its lessons and their topics, with progress |
 | `<data folder>/sessions.json` | Every block of study time ever logged |
@@ -16,7 +16,7 @@ Every file is written whole: first to `<name>.tmp`, then renamed over the old fi
 | `<data folder>/timer.json` | The running timer, so it survives a restart |
 | `<data folder>/PDFs/<subject>/` | Copies of PDFs attached by hand inside the app |
 
-The default data folder is `~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo` (iCloud Drive › Ritmo). Paths may start with `~/`.
+The default data folder is `~/Library/Application Support/Ritmo`, the same folder as `config.json`. Before 0.4.0 the default was `~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo` (iCloud Drive › Ritmo); with no `config.json`, Ritmo still opens data found there. Any folder works, including one in iCloud Drive to share the data between Macs. Paths may start with `~/`.
 
 ## Conventions
 
@@ -28,7 +28,7 @@ The default data folder is `~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo
 ## config.json
 
 ```json
-{ "dataDir": "~/Library/Mobile Documents/com~apple~CloudDocs/Ritmo" }
+{ "dataDir": "~/Library/Application Support/Ritmo" }
 ```
 
 ## settings.json

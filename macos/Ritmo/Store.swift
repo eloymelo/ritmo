@@ -14,7 +14,7 @@ final class Store: ObservableObject {
     /// True when the data folder has no settings.json yet: the first-run setup shows instead of the app.
     @Published var needsSetup = false
 
-    var dataDir = Paths.expand(Paths.defaultData)
+    var dataDir = Paths.fallbackData
     var onTick: (() -> Void)?
     private var ticker: Timer?
     private var lastDay = Day.key()
@@ -55,7 +55,7 @@ final class Store: ObservableObject {
     func reload(includeTimer: Bool = false) {
         do {
             let cfg = try? read(Paths.expand(Paths.config), Config.self)
-            dataDir = Paths.expand(cfg?.dataDir ?? Paths.defaultData)
+            dataDir = cfg.map { Paths.expand($0.dataDir) } ?? Paths.fallbackData
             guard let s = try read(file("settings.json"), AppSettings.self) else {
                 settings = nil
                 concurso = nil

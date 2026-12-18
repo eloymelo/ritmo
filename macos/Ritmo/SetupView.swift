@@ -4,7 +4,7 @@ import SwiftUI
 /// Shown instead of the app while the data folder has no settings.json.
 struct SetupView: View {
     @EnvironmentObject var store: Store
-    @State private var folder = Paths.suggestedData
+    @State private var folder = Paths.expand(Paths.defaultData)
     @State private var configured = false   // config.json points at a folder that has no data
     @State private var hours = 4
     @State private var minutes = 0
@@ -98,7 +98,7 @@ struct SetupView: View {
         if configured {
             return L("Ritmo was set to use this folder but found no data in it. If it's in iCloud Drive and still downloading, wait and click Check again. Otherwise, set up a new folder below.")
         }
-        return L("Ritmo keeps everything here as plain JSON files. In iCloud Drive they're on your other Macs too.")
+        return L("Ritmo keeps everything here as plain JSON files, in its own folder in your Library, which Time Machine backs up. To use Ritmo on more than one Mac, choose a folder in iCloud Drive instead.")
     }
 
     private func step<Content: View>(_ n: Int, _ title: String, @ViewBuilder _ content: () -> Content) -> some View {

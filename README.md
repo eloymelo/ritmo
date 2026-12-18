@@ -32,7 +32,7 @@ Requires macOS 14 or later, on Apple silicon or Intel.
 
 The first time it opens, Ritmo asks for three things:
 
-1. **Data folder:** where your data lives. iCloud Drive › Ritmo by default, or any folder you choose. Pick a folder that already has Ritmo data to open it as it is.
+1. **Data folder:** where your data lives. By default it's Ritmo's own folder in `~/Library/Application Support/Ritmo`. To use Ritmo on more than one Mac, choose a folder in iCloud Drive instead. Pick a folder that already has Ritmo data to open it as it is.
 2. **Daily goal** in hours and minutes.
 3. **First concurso:** its name, and optionally your course folder to import.
 
@@ -54,7 +54,7 @@ The number before the title sets the lesson order. Folder names without accents 
 
 ## Your data
 
-Everything stays on your computer as plain JSON files in a folder you choose, by default `iCloud Drive › Ritmo`. There's no account, server or tracking. The files are documented in [docs/data-format.md](docs/data-format.md), so you can back them up, read them or move them.
+Everything stays on your computer as plain JSON files, by default in `~/Library/Application Support/Ritmo`, which Time Machine backs up. You can choose another folder, for example one in iCloud Drive to share the data between Macs; Settings › **Show in Finder** opens it. There's no account, server or tracking. The files are documented in [docs/data-format.md](docs/data-format.md), so you can back them up, read them or move them.
 
 ## Build from source
 

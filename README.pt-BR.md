@@ -32,7 +32,7 @@ Requer macOS 14 ou mais recente, em Mac com Apple silicon ou Intel.
 
 Na primeira vez que abre, o Ritmo pede três coisas:
 
-1. **Pasta de dados:** onde seus dados ficam. Por padrão, iCloud Drive › Ritmo, ou qualquer pasta que você escolher. Escolha uma pasta que já tenha dados do Ritmo para abri-la como está.
+1. **Pasta de dados:** onde seus dados ficam. Por padrão, é a pasta própria do Ritmo em `~/Library/Application Support/Ritmo`. Para usar o Ritmo em mais de um Mac, escolha uma pasta no iCloud Drive. Escolha uma pasta que já tenha dados do Ritmo para abri-la como está.
 2. **Meta diária** em horas e minutos.
 3. **Primeiro concurso:** o nome e, se quiser, a pasta do curso para importar.
 
@@ -54,7 +54,7 @@ O número antes do título define a ordem das aulas. Nomes de pasta sem acento r
 
 ## Seus dados
 
-Tudo fica no seu computador, como arquivos JSON simples numa pasta que você escolhe, por padrão `iCloud Drive › Ritmo`. Não há conta, servidor nem rastreamento. Os arquivos estão documentados em [docs/data-format.md](docs/data-format.md) (em inglês), então você pode fazer backup, ler ou mover.
+Tudo fica no seu computador, como arquivos JSON simples, por padrão em `~/Library/Application Support/Ritmo`, que o Time Machine inclui no backup. Você pode escolher outra pasta, por exemplo uma no iCloud Drive para compartilhar os dados entre Macs; Ajustes › **Mostrar no Finder** abre a pasta. Não há conta, servidor nem rastreamento. Os arquivos estão documentados em [docs/data-format.md](docs/data-format.md) (em inglês), então você pode fazer backup, ler ou mover.
 
 ## Compilar a partir do código
 
