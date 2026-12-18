@@ -4,46 +4,19 @@ struct TodayView: View {
     @EnvironmentObject var store: Store
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider().overlay(Theme.line)
-            if let error = store.loadError {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Ritmo can't load your data").font(.system(size: 28, weight: .semibold, design: .serif))
-                    Text(error).foregroundStyle(Theme.mute).textSelection(.enabled)
-                    Button("Try again") { store.reload() }
+        ScrollView {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 28) {
+                    ClockPanel().frame(minWidth: 420, maxWidth: 520)
+                    SidePanel().frame(minWidth: 300)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(28)
-            } else {
-                ScrollView {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 28) {
-                            ClockPanel().frame(minWidth: 420, maxWidth: 520)
-                            SidePanel().frame(minWidth: 300)
-                        }
-                        VStack(spacing: 24) {
-                            ClockPanel()
-                            SidePanel()
-                        }
-                    }
-                    .padding(24)
+                VStack(spacing: 24) {
+                    ClockPanel()
+                    SidePanel()
                 }
             }
+            .padding(24)
         }
-        .background(Theme.bg)
-        .foregroundStyle(Theme.ink)
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text("Ritmo").font(.system(size: 24, weight: .semibold, design: .serif)).italic().foregroundStyle(Theme.accent)
-            Text("Today").font(.system(size: 16, design: .serif)).italic()
-            Spacer()
-            Text(store.concurso?.name ?? "").font(.callout).foregroundStyle(Theme.mute)
-        }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 12)
     }
 }
 
@@ -199,7 +172,7 @@ private struct SidePanel: View {
                         let next = store.nextLesson(row)
                         Text("\(p.done)/\(p.total) lessons" + (next.map { " · next: \($0.order). \($0.title)" } ?? " · first pass done"))
                             .font(.caption).foregroundStyle(Theme.mute).lineLimit(1)
-                        ProgressView(value: p.total > 0 ? Double(p.done) / Double(p.total) : 0).tint(Theme.accent)
+                        Bar(fraction: p.total > 0 ? Double(p.done) / Double(p.total) : 0)
                     } else {
                         Text("Not linked to a subject").font(.caption).foregroundStyle(Theme.mute)
                     }

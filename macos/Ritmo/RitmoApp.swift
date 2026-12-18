@@ -58,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.title = "Ritmo"
             w.isReleasedWhenClosed = false
             w.minSize = NSSize(width: 560, height: 600)
-            w.contentView = NSHostingView(rootView: TodayView().environmentObject(store))
+            w.contentView = NSHostingView(rootView: ContentView().environmentObject(store))
             w.center()
             w.setFrameAutosaveName("RitmoMain")
             window = w

@@ -12,7 +12,7 @@ final class Store: ObservableObject {
     @Published var now = Date()
     @Published var loadError: String?
 
-    private(set) var dataDir = Paths.expand(Paths.defaultData)
+    var dataDir = Paths.expand(Paths.defaultData)
     var onTick: (() -> Void)?
     private var ticker: Timer?
     private var lastDay = Day.key()
@@ -28,14 +28,14 @@ final class Store: ObservableObject {
 
     // MARK: Files
 
-    private func file(_ name: String) -> URL { dataDir.appendingPathComponent(name) }
+    func file(_ name: String) -> URL { dataDir.appendingPathComponent(name) }
 
-    private func read<T: Decodable>(_ url: URL, _ type: T.Type) throws -> T? {
+    func read<T: Decodable>(_ url: URL, _ type: T.Type) throws -> T? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
     }
 
-    private func write<T: Encodable>(_ value: T, _ name: String) {
+    func write<T: Encodable>(_ value: T, _ name: String) {
         let url = file(name)
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -74,9 +74,9 @@ final class Store: ObservableObject {
         advanceCycle()
     }
 
-    private func saveTimer() { write(timer, "timer.json") }
+    func saveTimer() { write(timer, "timer.json") }
 
-    private func saveConcurso() {
+    func saveConcurso() {
         guard let c = concurso else { return }
         write(c, "concursos/\(c.id).json")
     }

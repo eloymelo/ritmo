@@ -62,6 +62,25 @@ enum Norm {
         return out.split(separator: " ").map(String.init).filter { $0 != "bb" }.joined(separator: " ")
     }
 
+    /// Puts accents back on common words of folder names: "Matematica Financeira" → "Matemática Financeira".
+    static let accents: [String: String] = [
+        "portugues": "Português", "matematica": "Matemática", "informatica": "Informática", "ingles": "Inglês",
+        "redacao": "Redação", "negociacao": "Negociação", "bancarios": "Bancários", "etica": "Ética", "codigo": "Código",
+        "protecao": "Proteção", "pcd": "PcD", "legislacao": "Legislação", "especificos": "Específicos",
+        "conhecimentos": "Conhecimentos", "saude": "Saúde", "historia": "História", "geografia": "Geografia",
+        "logico": "Lógico", "raciocinio": "Raciocínio", "nocoes": "Noções", "administracao": "Administração",
+        "publica": "Pública", "constitucional": "Constitucional", "politicas": "Políticas"]
+
+    static func pretty(_ folder: String) -> String {
+        let trimmed = folder.replacingOccurrences(of: #"\s+BB\s*$"#, with: "", options: [.regularExpression, .caseInsensitive])
+        return trimmed.split(separator: " ").enumerated().map { i, w in
+            let n = norm(String(w))
+            if let a = accents[n] { return a }
+            if i > 0 && small.contains(n) { return n }
+            return String(w)
+        }.joined(separator: " ")
+    }
+
     static func words(_ s: String) -> [String] {
         norm(s).split(separator: " ").map(String.init).filter { !small.contains($0) }
     }

@@ -1,0 +1,208 @@
+import AppKit
+import SwiftUI
+
+struct SettingsView: View {
+    @EnvironmentObject var store: Store
+    @State private var goalHours = 4
+    @State private var goalMinutes = 0
+    @State private var focus = 40
+    @State private var shortBreak = 5
+    @State private var longBreak = 15
+    @State private var longEvery = 4
+    @State private var cycle: [String] = Array(repeating: "", count: 7)
+    @State private var chosenConcurso = ""
+    @State private var concursos: [ConcursoEntry] = []
+    @State private var importFolder: URL?
+    @State private var plan: [ImportSubject] = []
+    @State private var importName = ""
+    @State private var importIntoCurrent = false
+    @State private var message = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 30) {
+                if !message.isEmpty { Text(message).padding(10).background(Theme.panel, in: RoundedRectangle(cornerRadius: 8)) }
+                goalSection
+                timerSection
+                if store.concurso != nil { cycleSection }
+                concursoSection
+                alertsSection
+                dataSection
+            }
+            .frame(maxWidth: 820, alignment: .leading)
+            .padding(24)
+        }
+        .onAppear(perform: loadFields)
+    }
+
+    private func loadFields() {
+        let g = store.goalToday
+        goalHours = g / 60; goalMinutes = g % 60
+        if let p = store.settings?.pomodoro { focus = p.focus; shortBreak = p.short; longBreak = p.long; longEvery = p.longEvery }
+        let days = store.concurso?.cycle?.days ?? []
+        cycle = (0..<7).map { $0 < days.count ? days[$0].joined(separator: ", ") : "" }
+        concursos = store.concursoList()
+        chosenConcurso = store.concurso?.id ?? ""
+    }
+
+    private func flash(_ text: String) {
+        message = text
+        Task { try? await Task.sleep(for: .seconds(4)); if message == text { message = "" } }
+    }
+
+    // MARK: Sections
+
+    private var goalSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle("Daily goal")
+            HStack(spacing: 12) {
+                Stepper("\(goalHours) h", value: $goalHours, in: 0...16)
+                Stepper("\(goalMinutes) min", value: $goalMinutes, in: 0...55, step: 5)
+                Button("Save goal") {
+                    store.setGoal(minutes: goalHours * 60 + goalMinutes)
+                    flash("Daily goal saved: \(Fmt.hm(goalHours * 60 + goalMinutes)) from today.")
+                }
+                .buttonStyle(.borderedProminent).tint(Theme.accent)
+            }
+            Text("Earlier days keep the goal they had: " + (store.settings?.goals ?? []).map { "\(HistoryView.short($0.from)): \(Fmt.hm($0.minutes))" }.joined(separator: " · "))
+                .font(.caption).foregroundStyle(Theme.mute)
+        }
+    }
+
+    private var timerSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle("Timer")
+            HStack(spacing: 16) {
+                Stepper("Focus \(focus) min", value: $focus, in: 1...180)
+                Stepper("Short break \(shortBreak) min", value: $shortBreak, in: 1...60)
+                Stepper("Long break \(longBreak) min", value: $longBreak, in: 1...120)
+                Stepper("Long break after \(longEvery)", value: $longEvery, in: 1...12)
+            }
+            Button("Save timer") {
+                store.setPomodoro(Pomodoro(focus: focus, short: shortBreak, long: longBreak, longEvery: longEvery))
+                flash("Timer saved.")
+            }
+        }
+    }
+
+    private var cycleSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionTitle("Study cycle of \(store.concurso?.name ?? "")")
+            Text("One line per day, items separated by commas. Items that match a subject's name link to it. The cycle moves to the next day after a day with study.")
+                .font(.caption).foregroundStyle(Theme.mute)
+            ForEach(0..<7, id: \.self) { i in
+                HStack {
+                    Text("D\(i + 1)").font(.system(.body, design: .serif)).frame(width: 34, alignment: .leading)
+                    TextField("", text: $cycle[i])
+                }
+            }
+            Button("Save cycle") {
+                store.setCycle(days: cycle.map { $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } })
+                flash("Cycle saved.")
+            }
+        }
+    }
+
+    private var concursoSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("Concursos")
+            HStack {
+                Picker("Active concurso", selection: $chosenConcurso) {
+                    ForEach(concursos) { Text($0.name).tag($0.id) }
+                }
+                .frame(maxWidth: 420)
+                Button("Switch") { store.switchConcurso(chosenConcurso); loadFields() }
+                    .disabled(chosenConcurso == store.concurso?.id)
+            }
+            HStack {
+                Button("Import a course folder…") {
+                    guard let url = Picker2.folder(prompt: "Scan this folder") else { return }
+                    do {
+                        plan = try store.scanCourse(url)
+                        importFolder = url
+                        importName = url.lastPathComponent
+                        if plan.isEmpty { flash("No subfolders with PDFs in that folder.") }
+                    } catch { flash("Can't read that folder: \(error.localizedDescription)") }
+                }
+                Text("One subfolder per subject, numbered PDFs inside.").font(.caption).foregroundStyle(Theme.mute)
+            }
+            if !plan.isEmpty { importPlan }
+        }
+    }
+
+    private var importPlan: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Found \(plan.count) subjects and \(plan.reduce(0) { $0 + $1.lessons.count }) lessons. Check the names; match a subject to one you already have to keep its progress. Lessons with the same title keep their state.")
+                .font(.callout)
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                GridRow {
+                    Text("Folder").font(.caption).foregroundStyle(Theme.mute)
+                    Text("Lessons").font(.caption).foregroundStyle(Theme.mute)
+                    Text("Name").font(.caption).foregroundStyle(Theme.mute)
+                    Text("Keep progress of").font(.caption).foregroundStyle(Theme.mute)
+                }
+                ForEach(plan.indices, id: \.self) { i in
+                    GridRow {
+                        Text(plan[i].folder).font(.caption)
+                        Text("\(plan[i].lessons.count)").monospacedDigit()
+                        TextField("Name", text: $plan[i].name)
+                        Picker("", selection: $plan[i].match) {
+                            Text("New subject").tag("")
+                            ForEach(store.subjects) { Text($0.name).tag($0.id) }
+                        }
+                        .labelsHidden()
+                    }
+                }
+            }
+            HStack {
+                Picker("Import into", selection: $importIntoCurrent) {
+                    Text("A new concurso").tag(false)
+                    if let c = store.concurso { Text("The current concurso (\(c.name))").tag(true) }
+                }
+                .frame(maxWidth: 420)
+                if !importIntoCurrent { TextField("Concurso name", text: $importName).frame(maxWidth: 300) }
+            }
+            HStack {
+                Button("Import") {
+                    guard let folder = importFolder else { return }
+                    store.applyImport(plan, name: importName.isEmpty ? folder.lastPathComponent : importName, folder: folder, intoCurrent: importIntoCurrent)
+                    plan = []
+                    loadFields()
+                    flash("Imported. Use Find topics in the PDFs in Edital to read their topics.")
+                }
+                .buttonStyle(.borderedProminent).tint(Theme.accent)
+                Button("Cancel") { plan = [] }
+            }
+        }
+        .padding(14)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var alertsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle("Alerts")
+            Text("At the end of each focus and each break Ritmo shows a macOS notification with the system sound.")
+                .font(.callout)
+            HStack {
+                Button("Send a test notification") { Notifier.post("This is how Ritmo tells you an interval or a break is over.") }
+                Button("Open notification settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") { NSWorkspace.shared.open(url) }
+                }
+            }
+        }
+    }
+
+    private var dataSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle("Data")
+            Text("Saved as JSON in \(Store.tilde(store.dataDir))").font(.callout).textSelection(.enabled)
+            HStack {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([store.file("settings.json")]) }
+                Button("Use another folder…") {
+                    if let url = Picker2.folder(prompt: "Use this folder") { store.setDataDir(url); loadFields() }
+                }
+            }
+            Text("Changing the folder points Ritmo at another folder; files are not moved.").font(.caption).foregroundStyle(Theme.mute)
+        }
+    }
+}
