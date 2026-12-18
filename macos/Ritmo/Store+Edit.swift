@@ -142,6 +142,27 @@ extension Store {
         saveSubjects(); saveConcurso()
     }
 
+    /// Subjects that no concurso uses any more (kept so their progress can come back).
+    func unusedSubjects() -> [Subject] {
+        var used = Set<String>()
+        for entry in concursoList() {
+            let c: Concurso? = entry.id == concurso?.id ? concurso : ((try? read(file("concursos/\(entry.id).json"), Concurso.self)) ?? nil)
+            for cs in c?.subjects ?? [] { used.insert(cs.subjectId) }
+        }
+        return subjects.filter { !used.contains($0.id) }
+    }
+
+    /// Deletes a subject no concurso uses, with its lessons and topics. Logged time stays in History, without the subject.
+    func deleteSubjectForGood(_ id: String) {
+        guard unusedSubjects().contains(where: { $0.id == id }) else { return }
+        subjects.removeAll { $0.id == id }
+        saveSubjects()
+    }
+
+    func minutesLogged(subject id: String) -> Int {
+        sessions.reduce(0) { $0 + ($1.subjectId == id ? $1.minutes : 0) }
+    }
+
     /// Takes the subject out of this concurso. Its lessons, progress and hours are kept.
     func removeSubjectFromConcurso(_ id: String) {
         concurso?.subjects.removeAll { $0.subjectId == id }

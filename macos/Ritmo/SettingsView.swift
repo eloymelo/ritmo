@@ -17,6 +17,8 @@ struct SettingsView: View {
     @State private var importName = ""
     @State private var importIntoCurrent = false
     @State private var message = ""
+    @State private var unused: [Subject] = []
+    @State private var armedDelete: String?
 
     var body: some View {
         ScrollView {
@@ -26,6 +28,7 @@ struct SettingsView: View {
                 timerSection
                 if store.concurso != nil { cycleSection }
                 concursoSection
+                if !unused.isEmpty { unusedSection }
                 alertsSection
                 dataSection
             }
@@ -42,6 +45,7 @@ struct SettingsView: View {
         let days = store.concurso?.cycle?.days ?? []
         cycle = (0..<7).map { $0 < days.count ? days[$0].joined(separator: ", ") : "" }
         concursos = store.concursoList()
+        unused = store.unusedSubjects()
         chosenConcurso = store.concurso?.id ?? ""
     }
 
@@ -184,6 +188,29 @@ struct SettingsView: View {
         }
         .padding(14)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private var unusedSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionTitle("Subjects no concurso uses")
+            Text("Removing a subject from a concurso keeps it here, so its progress comes back if you add it again. Delete one for good if you don't need it. Its logged time stays in History, without the subject's name.")
+                .font(.caption).foregroundStyle(Theme.mute)
+            ForEach(unused) { s in
+                HStack(spacing: 12) {
+                    Text(s.name)
+                    Text("\(s.lessons.count) lessons · \(Fmt.hm(store.minutesLogged(subject: s.id))) logged").font(.caption).foregroundStyle(Theme.mute)
+                    Spacer()
+                    Button(armedDelete == s.id ? "Confirm: delete for good" : "Delete") {
+                        if armedDelete == s.id {
+                            store.deleteSubjectForGood(s.id); armedDelete = nil; unused = store.unusedSubjects()
+                            flash("Deleted \(s.name).")
+                        } else { armedDelete = s.id }
+                    }
+                    .controlSize(.small)
+                }
+                Divider().overlay(Theme.line)
+            }
+        }
     }
 
     private var alertsSection: some View {

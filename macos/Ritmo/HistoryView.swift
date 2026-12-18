@@ -112,7 +112,7 @@ struct HistoryView: View {
             }
             Picker("Subject", selection: $subject) {
                 Text("All subjects").tag("all")
-                ForEach(store.subjects) { Text($0.name).tag($0.id) }
+                ForEach(filterSubjects) { Text($0.name).tag($0.id) }
                 Text("No subject").tag("none")
             }
             .frame(maxWidth: 280)
@@ -149,7 +149,7 @@ struct HistoryView: View {
                 TextField("Minutes", text: $addMinutes).frame(width: 80)
                 Picker("Subject", selection: $addSubject) {
                     Text("No subject").tag("")
-                    ForEach(store.subjects) { Text($0.name).tag($0.id) }
+                    ForEach(store.concSubjects) { Text($0.subject.name).tag($0.subject.id) }
                 }
                 .labelsHidden()
                 Button("Add time") {
@@ -195,6 +195,14 @@ struct HistoryView: View {
             }
         }
         return n
+    }
+
+    /// The active concurso's subjects, plus any other subject with time logged.
+    private var filterSubjects: [Subject] {
+        let inConcurso = store.concSubjects.map(\.subject)
+        let ids = Set(inConcurso.map(\.id))
+        let logged = Set(store.sessions.compactMap(\.subjectId))
+        return inConcurso + store.subjects.filter { !ids.contains($0.id) && logged.contains($0.id) }
     }
 
     private func matches(_ s: Session) -> Bool {
