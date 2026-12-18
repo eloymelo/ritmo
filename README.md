@@ -6,7 +6,7 @@ A study tracker and Pomodoro timer for concursos, Brazil's public service exams,
 
 Ritmo turns your course folder into an edital checklist and times your study against a daily goal. It shows how much of the edital you've covered, what the study cycle says to study today, and how many hours you've put in.
 
-![Ritmo's Today screen: the timer, today's study cycle and the study days grid](docs/screenshot.png)
+![Ritmo's Today screen: the timer, today's study cycle and the study days grid](docs/screenshot-today.png)
 
 ## Features
 

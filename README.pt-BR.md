@@ -6,7 +6,7 @@ Um app de Mac para acompanhar os estudos para concursos, com timer Pomodoro.
 
 O Ritmo transforma a pasta do seu curso em um checklist do edital e cronometra o estudo em relação a uma meta diária. Ele mostra quanto do edital você já cobriu, o que o ciclo de estudos manda estudar hoje e quantas horas você já estudou.
 
-![A tela Hoje do Ritmo: o timer, o ciclo de estudos do dia e a grade de dias de estudo](docs/screenshot.png)
+![A tela Hoje do Ritmo: o timer, o ciclo de estudos do dia e a grade de dias de estudo](docs/screenshot-today.png)
 
 ## Recursos
 
